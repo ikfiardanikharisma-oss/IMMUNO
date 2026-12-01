@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/constants/app_constants.dart';
+import '../../core/utils/app_exception.dart';
 import '../mock/mock_data.dart';
 import '../models/models.dart';
 
@@ -47,8 +49,10 @@ class MockAuthRepository implements AuthRepository {
     final String normalized = identifier.trim().toLowerCase().replaceFirst('@', '');
     final bool isDemoUser = normalized == 'kupu_ungu' ||
         normalized == MockUsersData.demoUser.email.toLowerCase();
-    if (!isDemoUser || password.length < 8) {
-      throw Exception('Username atau kata sandi belum cocok.');
+    if (!isDemoUser || password.length < AppConstants.passwordMinLength) {
+      throw const AppException(
+        'Username atau kata sandi belum cocok. Gunakan akun demo @kupu_ungu ya.',
+      );
     }
 
     _currentUser = MockUsersData.demoUser;

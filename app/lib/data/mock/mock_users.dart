@@ -1,3 +1,4 @@
+import '../../core/utils/app_exception.dart';
 import '../models/models.dart';
 
 /// Flag simulasi untuk demo state (loading 300-600 ms, kosong, galat).
@@ -10,7 +11,7 @@ class MockSimulationConfig {
 Future<void> simulateMockNetwork() async {
   await Future<void>.delayed(MockSimulationConfig.simulatedDelay);
   if (MockSimulationConfig.forceError) {
-    throw Exception('Koneksi bermasalah. Coba lagi ya.');
+    throw const AppException('Koneksi bermasalah. Coba lagi ya.');
   }
 }
 
