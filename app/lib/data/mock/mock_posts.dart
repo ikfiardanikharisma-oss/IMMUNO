@@ -1,0 +1,192 @@
+import '../models/models.dart';
+
+/// Data postingan dan komentar dummy yang netral (tanpa saran medis/dosis).
+abstract final class MockPostsData {
+  static final DateTime now = DateTime.now();
+
+  static final List<Post> posts = <Post>[
+    Post(
+      id: 'p_1',
+      authorId: 'u_admin_lupus',
+      authorUsername: 'admin_lupus',
+      roomId: 'r_lupus',
+      roomName: 'Lupus',
+      kind: PostKind.didengar,
+      isPinned: true,
+      content:
+          'Selamat datang di Ruang Lupus! Jadikan tempat ini ruang yang hangat untuk saling mendengarkan. Ingat untuk selalu menghormati label postingan ya.',
+      createdAt: now.subtract(const Duration(days: 2)),
+      tags: const <String>['#ruangaman', '#lupus'],
+      hugCount: 38,
+      spiritCount: 27,
+      commentCount: 4,
+    ),
+    Post(
+      id: 'p_2',
+      authorId: 'u_rembulan',
+      authorUsername: 'rembulan',
+      roomId: 'r_lupus',
+      roomName: 'Lupus',
+      kind: PostKind.didengar,
+      content:
+          'Hari ini energiku cepat habis padahal baru menyelesaikan dua hal kecil. Kadang sedih melihat daftar rencana yang belum tercentang, tapi aku coba berdamai dengan ritmeku sendiri. #kelelahan #pelanpelan',
+      createdAt: now.subtract(const Duration(hours: 2)),
+      media: const <PostMedia>[
+        PostMedia(
+          id: 'm_1',
+          type: PostMediaType.image,
+          label: 'Foto jurnal sore',
+        ),
+      ],
+      tags: const <String>['#kelelahan', '#pelanpelan'],
+      hugCount: 24,
+      hasHugged: true,
+      spiritCount: 15,
+      commentCount: 2,
+      isBookmarked: true,
+    ),
+    Post(
+      id: 'p_3',
+      authorId: 'u_mentari',
+      authorUsername: 'mentari_pagi',
+      roomId: 'r_curhat',
+      roomName: 'Curhat',
+      kind: PostKind.saran,
+      content:
+          'Teman-teman biasanya ngapain supaya sore hari tetap terasa tenang tanpa terlalu capek? Aku lagi cari ide aktivitas ringan di kamar. #istirahat #rutinitas',
+      createdAt: now.subtract(const Duration(hours: 4)),
+      tags: const <String>['#istirahat', '#rutinitas'],
+      hugCount: 11,
+      commentCount: 3,
+    ),
+    Post(
+      id: 'p_4',
+      authorId: 'u_kupu',
+      authorUsername: 'kupu_ungu',
+      roomId: 'r_curhat',
+      roomName: 'Curhat',
+      kind: PostKind.didengar,
+      isAnonymous: true,
+      content:
+          'Hari ini butuh didengar sebentar. Menjelaskan kondisi ke orang sekitar yang belum paham rasanya cukup melelahkan, tapi lega punya tempat cerita di sini. #ruangaman #kelelahan',
+      createdAt: now.subtract(const Duration(hours: 7)),
+      tags: const <String>['#ruangaman', '#kelelahan'],
+      hugCount: 19,
+      spiritCount: 14,
+      commentCount: 2,
+    ),
+    Post(
+      id: 'p_5',
+      authorId: 'u_senja',
+      authorUsername: 'senja_tenang',
+      roomId: 'r_hashimoto',
+      roomName: 'Hashimoto',
+      kind: PostKind.saran,
+      content:
+          'Buat yang kuliah atau kerja sambil menjaga energi, kalian lebih nyaman pakai daftar tugas harian yang pendek atau blok waktu? #kuliah #semangat',
+      createdAt: now.subtract(const Duration(hours: 11)),
+      media: const <PostMedia>[
+        PostMedia(
+          id: 'm_2',
+          type: PostMediaType.video,
+          label: 'Video catatan belajar',
+          durationSec: 42,
+        ),
+      ],
+      tags: const <String>['#kuliah', '#semangat'],
+      hugCount: 16,
+      commentCount: 2,
+      isBookmarked: true,
+    ),
+    Post(
+      id: 'p_6',
+      authorId: 'u_kupu',
+      authorUsername: 'kupu_ungu',
+      roomId: 'r_lupus',
+      roomName: 'Lupus',
+      kind: PostKind.didengar,
+      content:
+          'Bersyukur pagi ini bisa duduk di teras sambil menikmati udara segar selama sepuluh menit. Langkah kecil hari ini sudah cukup. #semangat #ceritahariini',
+      createdAt: now.subtract(const Duration(days: 1, hours: 3)),
+      media: const <PostMedia>[
+        PostMedia(
+          id: 'm_3',
+          type: PostMediaType.image,
+          label: 'Foto teras pagi',
+        ),
+      ],
+      tags: const <String>['#semangat', '#ceritahariini'],
+      hugCount: 28,
+      spiritCount: 21,
+      commentCount: 2,
+    ),
+    Post(
+      id: 'p_7',
+      authorId: 'u_fajar',
+      authorUsername: 'fajar_baru',
+      roomId: 'r_ra',
+      roomName: 'Rheumatoid Arthritis',
+      kind: PostKind.saran,
+      content:
+          'Ada rekomendasi hobi santai yang tidak terlalu membebani pergelangan tangan di akhir pekan? #istirahat #hobi',
+      createdAt: now.subtract(const Duration(days: 2, hours: 5)),
+      tags: const <String>['#istirahat', '#hobi'],
+      hugCount: 9,
+      commentCount: 1,
+    ),
+  ];
+
+  static final List<Comment> comments = <Comment>[
+    Comment(
+      id: 'c_1',
+      postId: 'p_2',
+      authorId: 'u_senja',
+      authorUsername: 'senja_tenang',
+      kind: CommentKind.dukungan,
+      content: 'Pelan-pelan itu tetap maju ya. Istirahatmu hari ini juga berarti.',
+      createdAt: now.subtract(const Duration(hours: 1, minutes: 35)),
+      likeCount: 6,
+      isLiked: true,
+    ),
+    Comment(
+      id: 'c_2',
+      postId: 'p_2',
+      authorId: 'u_mentari',
+      authorUsername: 'mentari_pagi',
+      kind: CommentKind.dukungan,
+      content: 'Mengirim peluk hangat dari sini. Kamu tidak sendirian.',
+      createdAt: now.subtract(const Duration(minutes: 45)),
+      likeCount: 4,
+    ),
+    Comment(
+      id: 'c_3',
+      postId: 'p_3',
+      authorId: 'u_rembulan',
+      authorUsername: 'rembulan',
+      kind: CommentKind.saran,
+      content: 'Aku biasanya dengar audio buku atau musik akustik sambil rebahan.',
+      createdAt: now.subtract(const Duration(hours: 3)),
+      likeCount: 5,
+    ),
+    Comment(
+      id: 'c_4',
+      postId: 'p_3',
+      authorId: 'u_lintang',
+      authorUsername: 'lintang',
+      kind: CommentKind.saran,
+      content: 'Menulis tiga hal kecil yang disyukuri hari itu sering bikin hati lebih lega.',
+      createdAt: now.subtract(const Duration(hours: 2)),
+      likeCount: 3,
+    ),
+    Comment(
+      id: 'c_5',
+      postId: 'p_4',
+      authorId: 'u_mod_ani',
+      authorUsername: 'moderator_ani',
+      kind: CommentKind.dukungan,
+      content: 'Terima kasih sudah berani bercerita di sini. Kami mendengarkan.',
+      createdAt: now.subtract(const Duration(hours: 5)),
+      likeCount: 7,
+    ),
+  ];
+}
