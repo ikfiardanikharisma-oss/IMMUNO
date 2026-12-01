@@ -1,14 +1,14 @@
 import 'package:flutter/widgets.dart';
 
-/// Token radius sudut aplikasi Immuno sesuai Bagian 4 `DESIGN.md`.
+/// Token radius sudut Immuno: seimbang, bersih, dan tidak terlalu membulat.
 abstract final class AppRadius {
   static const double full = 999;
-  static const double chip = 20;
-  static const double card = 18;
-  static const double item = 16;
-  static const double control = 14;
+  static const double chip = 999;
+  static const double card = 16;
+  static const double item = 14;
+  static const double control = 12;
   static const double switchTrack = 13;
-  static const double small = 12;
+  static const double small = 8;
   static const double grid = 10;
   static const double badge = 9;
   static const double bubbleTail = 4;

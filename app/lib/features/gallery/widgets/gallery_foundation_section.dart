@@ -133,7 +133,7 @@ class _GalleryFoundationSectionState extends State<GalleryFoundationSection> {
           child: Row(
             children: List<Widget>.generate(_chips.length, (int i) {
               return Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.gapChip),
+                padding: AppSpacing.chipRight,
                 child: AppChip(
                   label: _chips[i],
                   isSelected: _selectedChip == i,

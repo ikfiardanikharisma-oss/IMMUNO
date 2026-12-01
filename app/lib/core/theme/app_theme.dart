@@ -5,7 +5,7 @@ import 'app_colors.dart';
 import 'app_radius.dart';
 import 'app_text_styles.dart';
 
-/// Tema utama Immuno (Material 3 ditimpa token DESIGN.md, light mode saja).
+/// Tema utama Immuno: bersih, ringan, dan bebas kesan template bawaan.
 ThemeData buildAppTheme() {
   final ThemeData base = ThemeData(
     useMaterial3: true,
@@ -13,7 +13,7 @@ ThemeData buildAppTheme() {
   );
 
   return base.copyWith(
-    scaffoldBackgroundColor: AppColors.surface,
+    scaffoldBackgroundColor: AppColors.background,
     colorScheme: const ColorScheme.light(
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,

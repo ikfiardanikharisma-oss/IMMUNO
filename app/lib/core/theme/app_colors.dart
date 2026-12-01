@@ -1,44 +1,52 @@
 import 'package:flutter/material.dart';
 
-/// Token warna aplikasi Immuno sesuai Bagian 2 `DESIGN.md`.
+/// Token warna Immuno: palet bersih, modern, hangat, dan profesional.
 abstract final class AppColors {
-  static const Color primary = Color(0xFF853385);
+  // Brand & Aksen (deep plum yang tenang, tidak mencolok)
+  static const Color primary = Color(0xFF7A2E7A);
   static const Color onPrimary = Color(0xFFFFFFFF);
-  static const Color primaryDeep = Color(0xFF660066);
-  static const Color accent = Color(0xFFEFBBFF);
-  static const Color primarySoft = Color(0xFFF4E9F7);
-  static const Color primarySurface = Color(0xFFF7EEF9);
-  static const Color inputFill = Color(0xFFF6F0F7);
+  static const Color primaryDeep = Color(0xFF531B53);
+  static const Color accent = Color(0xFFE7CCE9);
+  static const Color primarySoft = Color(0xFFF5EEF6);
+  static const Color primarySurface = Color(0xFFFAF6FB);
 
-  static const Color textPrimary = Color(0xFF3B1243);
-  static const Color textSecondary = Color(0xFF6E5775);
-  static const Color textMuted = Color(0xFF7A6580);
-  static const Color chipText = Color(0xFF5A3F63);
-
-  static const Color border = Color(0xFFE8D8EC);
-  static const Color borderSoft = Color(0xFFF0E6F3);
-  static const Color radioBorder = Color(0xFFCC9ACC);
-  static const Color switchOff = Color(0xFFD9CFDC);
-  static const Color dotInactive = Color(0xFFE3CBEA);
-
+  // Permukaan & Latar netral (editorial off-white + crisp white cards)
+  static const Color background = Color(0xFFFAFAFB);
   static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceSubtle = Color(0xFFF4F4F6);
+  static const Color inputFill = Color(0xFFFFFFFF);
 
-  static const Color successBg = Color(0xFFDDF3EA);
-  static const Color successText = Color(0xFF14694A);
-  static const Color warmBg = Color(0xFFFFE9E1);
-  static const Color warmText = Color(0xFFA83A18);
-  static const Color peach = Color(0xFFFFD9C7);
+  // Tipografi netral berketajaman tinggi
+  static const Color textPrimary = Color(0xFF18181B);
+  static const Color textSecondary = Color(0xFF52525B);
+  static const Color textMuted = Color(0xFF8A8A94);
+  static const Color chipText = Color(0xFF3F3F46);
 
-  static const Color danger = Color(0xFFC2362B);
-  static const Color badge = Color(0xFFE5484D);
+  // Garis & kontrol
+  static const Color border = Color(0xFFE4E4E7);
+  static const Color borderSoft = Color(0xFFEFEFF2);
+  static const Color radioBorder = Color(0xFFD4D4D8);
+  static const Color switchOff = Color(0xFFD4D4D8);
+  static const Color dotInactive = Color(0xFFE4E4E7);
 
-  static const Color scrim = Color.fromRGBO(34, 32, 74, 0.75);
-  static const Color fabShadow = Color.fromRGBO(133, 51, 133, 0.30);
+  // Semantik tag & status
+  static const Color successBg = Color(0xFFEBF7F2);
+  static const Color successText = Color(0xFF16654A);
+  static const Color warmBg = Color(0xFFFFF1EC);
+  static const Color warmText = Color(0xFFA93F1C);
+  static const Color peach = Color(0xFFF4EAE6);
 
-  /// Gradien placeholder media/sampul (linear 135 deg, accent -> peach).
+  static const Color danger = Color(0xFFDC2626);
+  static const Color dangerBg = Color(0xFFFEF2F2);
+  static const Color badge = Color(0xFFEF4444);
+
+  static const Color scrim = Color.fromRGBO(24, 24, 27, 0.72);
+  static const Color fabShadow = Color.fromRGBO(122, 46, 122, 0.24);
+
+  /// Gradien lembut placeholder media/sampul.
   static const LinearGradient mediaGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[accent, peach],
+    colors: <Color>[primarySoft, peach],
   );
 }
