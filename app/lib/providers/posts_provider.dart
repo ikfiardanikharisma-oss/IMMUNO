@@ -1,0 +1,279 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/constants/app_constants.dart';
+import '../data/models/models.dart';
+import '../data/repositories/post_repository.dart';
+import 'post_detail_provider.dart';
+import 'repository_providers.dart';
+import 'session_provider.dart';
+
+final FutureProvider<List<String>> friendIdsProvider =
+    FutureProvider<List<String>>((Ref ref) async {
+      final List<Friend> relations =
+          await ref.read(friendRepositoryProvider).getAllRelations();
+      return relations
+          .where((Friend f) => f.status == FriendshipStatus.friends && !f.isBlocked)
+          .map((Friend f) => f.user.id)
+          .toList(growable: false);
+    });
+
+class FeedFilter {
+  const FeedFilter({
+    this.scope = 'for-you',
+    this.roomId,
+  });
+
+  final String scope; // 'for-you' | 'rooms' | 'room'
+  final String? roomId;
+}
+
+class FeedFilterNotifier extends Notifier<FeedFilter> {
+  @override
+  FeedFilter build() => const FeedFilter();
+
+  void selectForYou() => state = const FeedFilter(scope: 'for-you');
+  void selectMyRooms() => state = const FeedFilter(scope: 'rooms');
+  void selectRoom(String roomId) =>
+      state = FeedFilter(scope: 'room', roomId: roomId);
+}
+
+final NotifierProvider<FeedFilterNotifier, FeedFilter> feedFilterProvider =
+    NotifierProvider<FeedFilterNotifier, FeedFilter>(FeedFilterNotifier.new);
+
+class FeedState {
+  const FeedState({
+    required this.items,
+    required this.hasMore,
+    this.isLoadingMore = false,
+  });
+
+  final List<Post> items;
+  final bool hasMore;
+  final bool isLoadingMore;
+
+  FeedState copyWith({
+    List<Post>? items,
+    bool? hasMore,
+    bool? isLoadingMore,
+  }) {
+    return FeedState(
+      items: items ?? this.items,
+      hasMore: hasMore ?? this.hasMore,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+}
+
+class FeedNotifier extends AsyncNotifier<FeedState> {
+  String get _viewerId => ref.read(sessionProvider).value?.id ?? 'u_kupu';
+
+  Future<List<String>> _friendIds() async {
+    return ref.read(friendIdsProvider.future);
+  }
+
+  List<String> _joinedRoomIds() {
+    return ref.read(sessionProvider).value?.joinedRoomIds ??
+        const <String>['r_lupus', 'r_hashimoto', 'r_curhat'];
+  }
+
+  @override
+  Future<FeedState> build() async {
+    final User? user = ref.watch(sessionProvider).value;
+    final FeedFilter filter = ref.watch(feedFilterProvider);
+    final List<String> friendIds = await ref.watch(friendIdsProvider.future);
+    final String viewerId = user?.id ?? 'u_kupu';
+    final List<String> joinedRoomIds =
+        user?.joinedRoomIds ?? const <String>['r_lupus', 'r_hashimoto', 'r_curhat'];
+
+    final FeedPage page = await ref.read(postRepositoryProvider).getFeedPage(
+          viewerId: viewerId,
+          scope: filter.scope,
+          roomId: filter.roomId,
+          joinedRoomIds: joinedRoomIds,
+          friendIds: friendIds,
+          offset: 0,
+          limit: AppConstants.feedPageSize,
+        );
+    return FeedState(items: page.items, hasMore: page.hasMore);
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading<FeedState>();
+    state = await AsyncValue.guard(() => build());
+  }
+
+  Future<void> loadMore() async {
+    final FeedState? current = state.value;
+    if (current == null || !current.hasMore || current.isLoadingMore) return;
+    state = AsyncData<FeedState>(current.copyWith(isLoadingMore: true));
+    try {
+      final FeedFilter filter = ref.read(feedFilterProvider);
+      final List<String> friendIds = await _friendIds();
+      final FeedPage next = await ref.read(postRepositoryProvider).getFeedPage(
+            viewerId: _viewerId,
+            scope: filter.scope,
+            roomId: filter.roomId,
+            joinedRoomIds: _joinedRoomIds(),
+            friendIds: friendIds,
+            offset: current.items.length,
+            limit: AppConstants.feedPageSize,
+          );
+      state = AsyncData<FeedState>(
+        FeedState(
+          items: <Post>[...current.items, ...next.items],
+          hasMore: next.hasMore,
+          isLoadingMore: false,
+        ),
+      );
+    } catch (_) {
+      state = AsyncData<FeedState>(current.copyWith(isLoadingMore: false));
+    }
+  }
+
+  Future<Post> createPost({
+    required Room room,
+    required PostKind kind,
+    required String content,
+    required bool isAnonymous,
+  }) async {
+    final User author = ref.read(sessionProvider).value ??
+        const User(id: 'u_kupu', email: '', username: 'kupu_ungu');
+    final Post created = await ref.read(postRepositoryProvider).createPost(
+          author: author,
+          room: room,
+          kind: kind,
+          content: content,
+          isAnonymous: isAnonymous,
+        );
+    final FeedState? current = state.value;
+    if (current != null) {
+      state = AsyncData<FeedState>(
+        current.copyWith(items: <Post>[created, ...current.items]),
+      );
+    }
+    return created;
+  }
+
+  Future<void> deletePost(String postId) async {
+    await ref
+        .read(postRepositoryProvider)
+        .deletePost(postId: postId, viewerId: _viewerId);
+    final FeedState? current = state.value;
+    if (current != null) {
+      state = AsyncData<FeedState>(
+        current.copyWith(
+          items: current.items
+              .where((Post p) => p.id != postId)
+              .toList(growable: false),
+        ),
+      );
+    }
+    ref.invalidate(savedPostsProvider);
+  }
+
+  void _replacePostInFeed(Post updated) {
+    final FeedState? current = state.value;
+    if (current == null) return;
+    state = AsyncData<FeedState>(
+      current.copyWith(
+        items: current.items
+            .map((Post p) => p.id == updated.id ? updated : p)
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  Future<void> toggleHug(String postId) async {
+    final FeedState? current = state.value;
+    final Post? optimisticSource = current?.items
+        .cast<Post?>()
+        .firstWhere((Post? p) => p?.id == postId, orElse: () => null);
+    if (optimisticSource != null) {
+      final bool next = !optimisticSource.hasHugged;
+      _replacePostInFeed(
+        optimisticSource.copyWith(
+          hasHugged: next,
+          hugCount: next
+              ? optimisticSource.hugCount + 1
+              : (optimisticSource.hugCount - 1).clamp(0, 9999),
+        ),
+      );
+    }
+    final Post synced = await ref
+        .read(postRepositoryProvider)
+        .toggleHug(postId, viewerId: _viewerId);
+    _replacePostInFeed(synced);
+    ref.invalidate(postDetailProvider(postId));
+    ref.invalidate(savedPostsProvider);
+  }
+
+  Future<void> toggleSpirit(String postId) async {
+    final FeedState? current = state.value;
+    final Post? optimisticSource = current?.items
+        .cast<Post?>()
+        .firstWhere((Post? p) => p?.id == postId, orElse: () => null);
+    if (optimisticSource != null) {
+      final bool next = !optimisticSource.hasSpirited;
+      _replacePostInFeed(
+        optimisticSource.copyWith(
+          hasSpirited: next,
+          spiritCount: next
+              ? optimisticSource.spiritCount + 1
+              : (optimisticSource.spiritCount - 1).clamp(0, 9999),
+        ),
+      );
+    }
+    final Post synced = await ref
+        .read(postRepositoryProvider)
+        .toggleSpirit(postId, viewerId: _viewerId);
+    _replacePostInFeed(synced);
+    ref.invalidate(postDetailProvider(postId));
+    ref.invalidate(savedPostsProvider);
+  }
+
+  Future<void> toggleBookmark(String postId) async {
+    final FeedState? current = state.value;
+    final Post? optimisticSource = current?.items
+        .cast<Post?>()
+        .firstWhere((Post? p) => p?.id == postId, orElse: () => null);
+    if (optimisticSource != null) {
+      _replacePostInFeed(
+        optimisticSource.copyWith(isBookmarked: !optimisticSource.isBookmarked),
+      );
+    }
+    final Post synced = await ref
+        .read(postRepositoryProvider)
+        .toggleBookmark(postId, viewerId: _viewerId);
+    _replacePostInFeed(synced);
+    ref.invalidate(postDetailProvider(postId));
+    ref.invalidate(savedPostsProvider);
+  }
+}
+
+final AsyncNotifierProvider<FeedNotifier, FeedState> feedProvider =
+    AsyncNotifierProvider<FeedNotifier, FeedState>(FeedNotifier.new);
+
+class SavedPostsNotifier extends AsyncNotifier<List<Post>> {
+  @override
+  Future<List<Post>> build() async {
+    final String viewerId = ref.watch(sessionProvider).value?.id ?? 'u_kupu';
+    final List<String> friendIds = await ref.watch(friendIdsProvider.future);
+    return ref
+        .read(postRepositoryProvider)
+        .getSavedPosts(viewerId: viewerId, friendIds: friendIds);
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading<List<Post>>();
+    state = await AsyncValue.guard(() => build());
+  }
+
+  Future<void> removeSaved(String postId) async {
+    await ref.read(feedProvider.notifier).toggleBookmark(postId);
+  }
+}
+
+final AsyncNotifierProvider<SavedPostsNotifier, List<Post>> savedPostsProvider =
+    AsyncNotifierProvider<SavedPostsNotifier, List<Post>>(
+      SavedPostsNotifier.new,
+    );

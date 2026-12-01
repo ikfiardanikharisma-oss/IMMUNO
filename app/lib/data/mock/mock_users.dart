@@ -151,5 +151,18 @@ abstract final class MockUsersData {
       supportCount: 78,
       joinedRoomIds: <String>['r_lupus', 'r_curhat'],
     ),
+    User(
+      id: 'u_embun',
+      email: 'embun_pagi@immuno.demo',
+      username: 'embun_pagi',
+      bio: 'Akun privat untuk berbagi hanya dengan teman dekat.',
+      city: 'Solo',
+      conditions: <String>['Lupus'],
+      isPrivate: true,
+      postCount: 2,
+      friendCount: 1,
+      supportCount: 9,
+      joinedRoomIds: <String>['r_lupus'],
+    ),
   ];
 }

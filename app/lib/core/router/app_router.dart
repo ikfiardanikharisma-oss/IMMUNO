@@ -7,6 +7,11 @@ import '../../features/auth/screens/onboarding_rooms_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/splash_screen.dart';
 import '../../features/gallery/screens/gallery_screen.dart';
+import '../../features/home/screens/compose_post_screen.dart';
+import '../../features/home/screens/home_screen.dart';
+import '../../features/home/screens/post_detail_screen.dart';
+import '../../features/home/screens/saved_posts_screen.dart';
+import '../../features/search/screens/search_screen.dart';
 import 'app_shell.dart';
 import 'placeholder_screen.dart';
 
@@ -63,11 +68,7 @@ GoRouter buildAppRouter({String initialLocation = '/splash'}) {
             GoRoute(
               path: '/beranda',
               builder: (BuildContext context, GoRouterState state) =>
-                  const PlaceholderScreen(
-                    title: 'Immuno',
-                    description: 'Feed Beranda akan dibangun pada Checkpoint 3.',
-                    isShellTab: true,
-                  ),
+                  const HomeScreen(),
             ),
           ],
         ),
@@ -118,10 +119,7 @@ GoRouter buildAppRouter({String initialLocation = '/splash'}) {
       path: '/cari',
       parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
-          const PlaceholderScreen(
-            title: 'Cari',
-            description: 'Pencarian postingan, ruang, dan orang (Checkpoint 3).',
-          ),
+          const SearchScreen(),
     ),
     GoRoute(
       path: '/notifikasi',
@@ -155,20 +153,14 @@ GoRouter buildAppRouter({String initialLocation = '/splash'}) {
       path: '/tulis',
       parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
-          const PlaceholderScreen(
-            title: 'Tulis Postingan',
-            description: 'Form menulis cerita akan dibangun pada Checkpoint 3.',
-          ),
+          const ComposePostScreen(),
     ),
     GoRoute(
       path: '/post/:id',
       parentNavigatorKey: rootKey,
-      builder: (BuildContext context, GoRouterState state) =>
-          PlaceholderScreen(
-            title: 'Cerita',
-            description:
-                'Detail postingan (${state.pathParameters['id']}) akan dibangun pada Checkpoint 3.',
-          ),
+      builder: (BuildContext context, GoRouterState state) => PostDetailScreen(
+        postId: state.pathParameters['id'] ?? '',
+      ),
     ),
     GoRoute(
       path: '/ruang/:id',
@@ -213,10 +205,7 @@ GoRouter buildAppRouter({String initialLocation = '/splash'}) {
       path: '/tersimpan',
       parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
-          const PlaceholderScreen(
-            title: 'Tersimpan',
-            description: 'Daftar postingan tersimpan (Checkpoint 3).',
-          ),
+          const SavedPostsScreen(),
     ),
     GoRoute(
       path: '/pengaturan',

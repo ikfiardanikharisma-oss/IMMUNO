@@ -79,7 +79,7 @@ class AppCenterFab extends StatelessWidget {
       width: 52,
       height: 52,
       decoration: const BoxDecoration(
-        color: AppColors.accent,
+        color: AppColors.primary,
         shape: BoxShape.circle,
         boxShadow: <BoxShadow>[
           BoxShadow(
@@ -95,12 +95,12 @@ class AppCenterFab extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
-          splashColor: AppColors.primary.withValues(alpha: 0.18),
+          splashColor: AppColors.onPrimary.withValues(alpha: 0.18),
           child: const Center(
             child: Icon(
               LucideIcons.plus,
               size: 24,
-              color: AppColors.primaryDeep,
+              color: AppColors.onPrimary,
             ),
           ),
         ),

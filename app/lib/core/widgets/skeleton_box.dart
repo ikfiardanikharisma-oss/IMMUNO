@@ -40,8 +40,8 @@ class _SkeletonBoxState extends State<SkeletonBox>
       animation: _controller,
       builder: (BuildContext context, Widget? child) {
         final Color color = Color.lerp(
-          AppColors.primarySoft,
-          AppColors.primarySurface,
+          AppColors.surfaceSubtle,
+          AppColors.borderSoft,
           _controller.value,
         )!;
         return Container(

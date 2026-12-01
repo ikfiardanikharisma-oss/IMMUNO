@@ -42,6 +42,7 @@ class Post {
     required this.content,
     required this.createdAt,
     this.isAnonymous = false,
+    this.isOwnPost = false,
     this.isPinned = false,
     this.media = const <PostMedia>[],
     this.tags = const <String>[],
@@ -63,6 +64,7 @@ class Post {
   final String content;
   final DateTime createdAt;
   final bool isAnonymous;
+  final bool isOwnPost;
   final bool isPinned;
   final List<PostMedia> media;
   final List<String> tags;
@@ -84,6 +86,7 @@ class Post {
     String? content,
     DateTime? createdAt,
     bool? isAnonymous,
+    bool? isOwnPost,
     bool? isPinned,
     List<PostMedia>? media,
     List<String>? tags,
@@ -105,6 +108,7 @@ class Post {
       content: content ?? this.content,
       createdAt: createdAt ?? this.createdAt,
       isAnonymous: isAnonymous ?? this.isAnonymous,
+      isOwnPost: isOwnPost ?? this.isOwnPost,
       isPinned: isPinned ?? this.isPinned,
       media: media ?? this.media,
       tags: tags ?? this.tags,

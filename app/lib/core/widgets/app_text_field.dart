@@ -87,21 +87,23 @@ class AppTextField extends StatelessWidget {
             counterText: '',
             border: OutlineInputBorder(
               borderRadius: AppRadius.controlAll,
-              borderSide: hasError
-                  ? const BorderSide(color: AppColors.danger, width: 1)
-                  : BorderSide.none,
+              borderSide: BorderSide(
+                color: hasError ? AppColors.danger : AppColors.border,
+                width: 1,
+              ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: AppRadius.controlAll,
-              borderSide: hasError
-                  ? const BorderSide(color: AppColors.danger, width: 1)
-                  : BorderSide.none,
+              borderSide: BorderSide(
+                color: hasError ? AppColors.danger : AppColors.border,
+                width: 1,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: AppRadius.controlAll,
               borderSide: BorderSide(
                 color: hasError ? AppColors.danger : AppColors.primary,
-                width: 1,
+                width: 1.5,
               ),
             ),
           ),

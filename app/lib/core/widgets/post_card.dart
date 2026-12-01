@@ -21,6 +21,7 @@ class PostCard extends StatelessWidget {
     required this.content,
     required this.isDidengar,
     this.isAnonymous = false,
+    this.isOwnPost = false,
     this.isPinned = false,
     this.showRoomName = true,
     this.mediaLabel,
@@ -48,6 +49,7 @@ class PostCard extends StatelessWidget {
   final String content;
   final bool isDidengar;
   final bool isAnonymous;
+  final bool isOwnPost;
   final bool isPinned;
   final bool showRoomName;
   final String? mediaLabel;
@@ -69,7 +71,9 @@ class PostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String displayName = isAnonymous ? 'Anonim' : '@$authorUsername';
+    final String displayName = isAnonymous
+        ? (isOwnPost ? 'Anonim (Ceritamu)' : 'Anonim')
+        : '@$authorUsername';
     final String metaText = showRoomName ? '$roomName · $timeLabel' : timeLabel;
 
     return Material(
@@ -170,14 +174,20 @@ class PostCard extends StatelessWidget {
                     isActive: hasHugged,
                     onTap: onHugTap,
                   ),
-                  if (isDidengar)
+                  if (isDidengar) ...<Widget>[
                     ReactionButton(
                       label: 'Semangat',
                       count: spiritCount,
                       isActive: hasSpirited,
                       onTap: onSpiritTap,
-                    )
-                  else
+                    ),
+                    ReactionButton(
+                      label: 'Komentar',
+                      count: commentCount,
+                      icon: LucideIcons.messageSquare,
+                      onTap: onCommentTap ?? onTap,
+                    ),
+                  ] else
                     ReactionButton(
                       label: 'Saran',
                       count: commentCount,

@@ -19,7 +19,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    MockSimulationConfig.simulatedDelay = const Duration(milliseconds: 20);
+    MockSimulationConfig.simulatedDelay = Duration.zero;
     MockSimulationConfig.forceError = false;
     MockSimulationConfig.forceEmpty = false;
   });
@@ -162,6 +162,120 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Kirim ulang'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Beranda filters, toggles reaction, and opens PostDetail at 360dp', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: ImmunoApp(router: buildAppRouter(initialLocation: '/beranda')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Untukmu'), findsOneWidget);
+    expect(find.text('Ruang saya'), findsOneWidget);
+    expect(find.text('Lupus'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Hashimoto'));
+    await tester.tap(find.text('Hashimoto'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('@senja_tenang'), findsWidgets);
+
+    await tester.ensureVisible(find.text('Untukmu'));
+    await tester.tap(find.text('Untukmu'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Peluk ').first);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('PostDetail DIDENGAR shows D-04 notice and submits dukungan at 360dp', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: ImmunoApp(router: buildAppRouter(initialLocation: '/post/p_2')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text(
+        'Komentar saran dinonaktifkan karena postingan ini meminta didengar.',
+      ),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.text(
+        'Komentar saran dinonaktifkan karena postingan ini meminta didengar.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byType(TextField), 'Peluk hangat untukmu!');
+    await tester.tap(find.byType(InkWell).last);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Peluk hangat untukmu!'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Peluk hangat untukmu!'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Compose, Saved, and Search screens render cleanly at 430dp', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: ImmunoApp(router: buildAppRouter(initialLocation: '/tulis')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Tulis Postingan'), findsOneWidget);
+    expect(find.text('Saran obat dan dosis tidak diperbolehkan.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: ImmunoApp(router: buildAppRouter(initialLocation: '/tersimpan')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Tersimpan'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: ImmunoApp(router: buildAppRouter(initialLocation: '/cari')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Pencarian terakhir'), findsOneWidget);
+    expect(find.text('Topik populer'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

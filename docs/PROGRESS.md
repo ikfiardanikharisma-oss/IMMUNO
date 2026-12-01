@@ -10,8 +10,8 @@ Acuan: [`00_MASTER_CONTEXT.md`](../document/00_MASTER_CONTEXT.md) · [`DESIGN.md
 | 1 | Database | ⬜ |
 | 2 | Backend Dasar dan Auth | ⬜ |
 | 3 | Fondasi Flutter dan Tema | ✅ |
-| 4 | Autentikasi dan Onboarding (UI Dummy) | ⬜ |
-| 5 | Beranda dan Postingan (UI Dummy) | ⬜ |
+| 4 | Autentikasi dan Onboarding (UI Dummy) | ✅ |
+| 5 | Beranda dan Postingan (UI Dummy) | ✅ |
 | 6 | Komunitas / Ruang (UI Dummy) | ⬜ |
 | 7 | Teman dan Profil (UI Dummy) | ⬜ |
 | 8 | Pesan dan Notifikasi (UI Dummy) | ⬜ |
@@ -30,21 +30,21 @@ Acuan: [`00_MASTER_CONTEXT.md`](../document/00_MASTER_CONTEXT.md) · [`DESIGN.md
 - [x] T3.6 Layar `Gallery` (`/gallery`) memajang seluruh widget reusable
 
 ### Tahap 4 — Autentikasi dan Onboarding (UI Dummy)
-- [ ] T4.1 Splash Screen
-- [ ] T4.2 Login Screen
-- [ ] T4.3 Daftar Screen
-- [ ] T4.4 Lupa Kata Sandi Screen
-- [ ] T4.5 Pilih Ruang Onboarding Screen
-- [ ] T4.6 Sesi dummy (memori / `shared_preferences`)
+- [x] T4.1 Splash Screen
+- [x] T4.2 Login Screen
+- [x] T4.3 Daftar Screen
+- [x] T4.4 Lupa Kata Sandi Screen
+- [x] T4.5 Pilih Ruang Onboarding Screen
+- [x] T4.6 Sesi dummy (memori / `shared_preferences`)
 
 ### Tahap 5 — Beranda dan Postingan (UI Dummy)
-- [ ] T5.1 Beranda + chip filter + `PostCard` variasi + pull-to-refresh
-- [ ] T5.2 Tulis Postingan + pilihan ruang, jenis, anonim
-- [ ] T5.3 Detail Postingan + komentar (aturan D-04)
-- [ ] T5.4 Reaksi Peluk/Semangat
-- [ ] T5.5 Suka komentar
-- [ ] T5.6 Tersimpan / Bookmark
-- [ ] T5.7 Cari (tab, riwayat lokal, topik populer)
+- [x] T5.1 Beranda + chip filter + `PostCard` variasi + pull-to-refresh
+- [x] T5.2 Tulis Postingan + pilihan ruang, jenis, anonim
+- [x] T5.3 Detail Postingan + komentar (aturan D-04)
+- [x] T5.4 Reaksi Peluk/Semangat
+- [x] T5.5 Suka komentar
+- [x] T5.6 Tersimpan / Bookmark
+- [x] T5.7 Cari (tab, riwayat lokal, topik populer) & cek D-01/D-02/D-04 + unit test
 
 ### Tahap 6 — Komunitas / Ruang (UI Dummy)
 - [ ] T6.1 Komunitas: tab Ruang saya & Jelajahi
@@ -61,3 +61,9 @@ Acuan: [`00_MASTER_CONTEXT.md`](../document/00_MASTER_CONTEXT.md) · [`DESIGN.md
 ## Catatan
 - **Pengecualian sementara (sesi prototipe UI):** Sebelum backend (Tahap 1–2) dibangun, prototipe UI Tahap 3–9 menggunakan **data dummy** melalui lapisan abstraksi `data/models/`, `data/repositories/` (interface + `Mock*Repository` dengan simulasi jeda 300–600 ms), `data/mock/mock_data.dart`, dan Riverpod providers agar mudah diganti ke REST API (`dio`) + `socket_io_client` pada tahap integrasi. Konten dummy bersifat netral tanpa saran obat, dosis, atau klaim medis.
 - Paket jaringan/media native (`dio`, `flutter_secure_storage`, `cached_network_image`, `image_picker`, `video_player`, `socket_io_client`, `url_launcher`) belum dipasang pada sesi prototipe UI ini; fitur terkait menampilkan UI lengkap dengan pesan `"Segera hadir"`.
+- **Penyesuaian tema & widget inti (atas permintaan pemilik proyek agar lebih bersih/profesional):** `app_colors.dart`, `app_text_styles.dart`, `app_radius.dart`, `app_spacing.dart`, dan `app_theme.dart` diperhalus ke latar netral `#FAFAFB` + kartu putih `#FFFFFF`, teks utama charcoal `#18181B`, dan aksen plum `#7A2E7A`. Pada `core/widgets/`: `AppTextField` diberi border `1px` `AppColors.border` agar kontras di atas latar putih, `SkeletonBox` memakai shimmer abu-abu netral, `AppCenterFab` memakai warna `primary` + ikon putih, dan `PostCard` dilengkapi tombol `Komentar` untuk postingan `DIDENGAR` serta penanda `isOwnPost` pada postingan anonim milik sendiri.
+
+## Asumsi
+- Pada `MockPostRepository`, postingan anonim disanitasi saat dipetakan ke model tampilan (`authorId: ''`, `authorUsername: 'Anonim'`, `authorAvatarUrl: null`, dan `isOwnPost` boolean untuk pemiliknya) sehingga identitas penulis tidak pernah sampai ke widget UI pengguna lain (D-01).
+- Di layar `Profil` placeholder sementara ditambahkan tombol `"Buka Tersimpan"` untuk memudahkan pengujian manual rute `/tersimpan` sebelum Checkpoint 5 selesai.
+- Pada `Tulis Postingan`, pilihan ruang default terisi otomatis dengan ruang pertama yang diikuti agar lebih cepat saat demo, namun tetap dapat diganti.

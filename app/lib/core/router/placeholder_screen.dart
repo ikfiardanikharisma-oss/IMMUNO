@@ -53,8 +53,12 @@ class PlaceholderScreen extends StatelessWidget {
                     icon: LucideIcons.sparkles,
                     title: title,
                     message: description,
-                    actionLabel: 'Buka Gallery Komponen',
-                    onAction: () => context.push('/gallery'),
+                    actionLabel: title == 'Profil'
+                        ? 'Buka Tersimpan'
+                        : 'Buka Gallery Komponen',
+                    onAction: () => context.push(
+                      title == 'Profil' ? '/tersimpan' : '/gallery',
+                    ),
                   ),
                 ],
               ),

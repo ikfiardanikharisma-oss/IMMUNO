@@ -1,0 +1,180 @@
+import '../models/models.dart';
+
+/// Postingan tambahan agar feed memiliki 16+ item lintas ruang & jenis.
+abstract final class MockPostsExtra {
+  static final DateTime now = DateTime.now();
+
+  static final List<Post> posts = <Post>[
+    Post(
+      id: 'p_8',
+      authorId: 'u_ombak',
+      authorUsername: 'ombak_kecil',
+      roomId: 'r_lupus',
+      roomName: 'Lupus',
+      kind: PostKind.saran,
+      content:
+          'Bagaimana cara kalian menjelaskan ke teman kampus saat butuh izin istirahat lebih awal tanpa merasa tidak enak? #kampus #ceritahariini',
+      createdAt: now.subtract(const Duration(days: 2, hours: 8)),
+      tags: const <String>['#kampus', '#ceritahariini'],
+      hugCount: 14,
+      commentCount: 2,
+    ),
+    Post(
+      id: 'p_9',
+      authorId: 'u_lintang',
+      authorUsername: 'lintang',
+      roomId: 'r_lupus',
+      roomName: 'Lupus',
+      kind: PostKind.didengar,
+      isAnonymous: true,
+      content:
+          'Kadang lelah datang tiba-tiba padahal baru awal minggu. Malam ini cuma pengin tidur nyenyak dan bangun dengan hati lebih ringan. #kelelahan #istirahat',
+      createdAt: now.subtract(const Duration(days: 2, hours: 14)),
+      tags: const <String>['#kelelahan', '#istirahat'],
+      hugCount: 22,
+      spiritCount: 17,
+      commentCount: 1,
+    ),
+    Post(
+      id: 'p_10',
+      authorId: 'u_mod_ani',
+      authorUsername: 'moderator_ani',
+      roomId: 'r_curhat',
+      roomName: 'Curhat',
+      kind: PostKind.didengar,
+      content:
+          'Jangan lupa beri jeda lima menit untuk menarik napas pelan di sela aktivitas hari ini ya teman-teman. #ruangaman #semangat',
+      createdAt: now.subtract(const Duration(days: 3)),
+      media: const <PostMedia>[
+        PostMedia(
+          id: 'm_4',
+          type: PostMediaType.image,
+          label: 'Foto catatan sore',
+        ),
+      ],
+      tags: const <String>['#ruangaman', '#semangat'],
+      hugCount: 31,
+      spiritCount: 24,
+      commentCount: 1,
+    ),
+    Post(
+      id: 'p_11',
+      authorId: 'u_senja',
+      authorUsername: 'senja_tenang',
+      roomId: 'r_hashimoto',
+      roomName: 'Hashimoto',
+      kind: PostKind.didengar,
+      content:
+          'Akhirnya berhasil menyelesaikan satu bab skripsi hari ini meski dikerjakan per dua puluh menit. Pelan-pelan tetap jalan. #kuliah #pelanpelan',
+      createdAt: now.subtract(const Duration(days: 3, hours: 6)),
+      tags: const <String>['#kuliah', '#pelanpelan'],
+      hugCount: 26,
+      spiritCount: 19,
+      commentCount: 1,
+    ),
+    Post(
+      id: 'p_12',
+      authorId: 'u_rembulan',
+      authorUsername: 'rembulan',
+      roomId: 'r_curhat',
+      roomName: 'Curhat',
+      kind: PostKind.saran,
+      content:
+          'Kalian lebih suka mendengarkan suara hujan atau musik instrumental saat ingin menenangkan pikiran sebelum tidur? #istirahat #rutinitas',
+      createdAt: now.subtract(const Duration(days: 4)),
+      tags: const <String>['#istirahat', '#rutinitas'],
+      hugCount: 13,
+      commentCount: 2,
+    ),
+    Post(
+      id: 'p_13',
+      authorId: 'u_mentari',
+      authorUsername: 'mentari_pagi',
+      roomId: 'r_lupus',
+      roomName: 'Lupus',
+      kind: PostKind.didengar,
+      content:
+          'Pagi ini tanaman kecil di balkon berbunga satu. Hal sederhana tapi bikin senyum seharian. #ceritahariini #semangat',
+      createdAt: now.subtract(const Duration(days: 4, hours: 7)),
+      media: const <PostMedia>[
+        PostMedia(
+          id: 'm_5',
+          type: PostMediaType.image,
+          label: 'Foto tanaman balkon',
+        ),
+      ],
+      tags: const <String>['#ceritahariini', '#semangat'],
+      hugCount: 34,
+      spiritCount: 20,
+      commentCount: 1,
+    ),
+    Post(
+      id: 'p_14',
+      authorId: 'u_kupu',
+      authorUsername: 'kupu_ungu',
+      roomId: 'r_hashimoto',
+      roomName: 'Hashimoto',
+      kind: PostKind.saran,
+      content:
+          'Ada ide camilan sore yang mudah disiapkan di kos saat energi lagi pas-pasan? #rutinitas #istirahat',
+      createdAt: now.subtract(const Duration(days: 5)),
+      tags: const <String>['#rutinitas', '#istirahat'],
+      hugCount: 10,
+      commentCount: 1,
+    ),
+    Post(
+      id: 'p_15',
+      authorId: 'u_admin_lupus',
+      authorUsername: 'admin_lupus',
+      roomId: 'r_curhat',
+      roomName: 'Curhat',
+      kind: PostKind.didengar,
+      content:
+          'Terima kasih sudah menjaga Ruang Curhat tetap hangat dan saling mendukung sepanjang minggu ini. #ruangaman',
+      createdAt: now.subtract(const Duration(days: 5, hours: 10)),
+      media: const <PostMedia>[
+        PostMedia(
+          id: 'm_6',
+          type: PostMediaType.video,
+          label: 'Video sapaan komunitas',
+          durationSec: 35,
+        ),
+      ],
+      tags: const <String>['#ruangaman'],
+      hugCount: 29,
+      spiritCount: 18,
+      commentCount: 1,
+    ),
+    Post(
+      id: 'p_16',
+      authorId: 'u_rembulan',
+      authorUsername: 'rembulan',
+      roomId: 'r_lupus',
+      roomName: 'Lupus',
+      kind: PostKind.didengar,
+      isAnonymous: true,
+      content:
+          'Menulis di sini saat malam hari bikin hati tidak merasa sendirian menghadapi besok. #pelanpelan #kelelahan',
+      createdAt: now.subtract(const Duration(days: 6)),
+      tags: const <String>['#pelanpelan', '#kelelahan'],
+      hugCount: 17,
+      spiritCount: 12,
+      commentCount: 0,
+    ),
+    // Postingan akun privat non-teman (disembunyikan oleh D-02)
+    Post(
+      id: 'p_17_private',
+      authorId: 'u_embun',
+      authorUsername: 'embun_pagi',
+      roomId: 'r_lupus',
+      roomName: 'Lupus',
+      kind: PostKind.didengar,
+      content: 'Catatan pribadi akun privat yang hanya boleh dilihat teman.',
+      createdAt: now.subtract(const Duration(hours: 1)),
+      tags: const <String>['#privat'],
+      hugCount: 2,
+      spiritCount: 1,
+      commentCount: 0,
+    ),
+  ];
+}
