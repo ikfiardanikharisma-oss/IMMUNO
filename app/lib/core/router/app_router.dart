@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/screens/forgot_password_screen.dart';
+import '../../features/auth/screens/login_screen.dart';
+import '../../features/auth/screens/onboarding_rooms_screen.dart';
+import '../../features/auth/screens/register_screen.dart';
+import '../../features/auth/screens/splash_screen.dart';
 import '../../features/gallery/screens/gallery_screen.dart';
 import 'app_shell.dart';
 import 'placeholder_screen.dart';
 
-final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'root',
-);
-
 /// Konfigurasi seluruh rute aplikasi Immuno (Bagian 3 00_MASTER_CONTEXT.md).
-final GoRouter appRouter = GoRouter(
-  navigatorKey: _rootNavigatorKey,
-  initialLocation: '/gallery',
+final GoRouter appRouter = buildAppRouter();
+
+GoRouter buildAppRouter({String initialLocation = '/splash'}) {
+  final GlobalKey<NavigatorState> rootKey = GlobalKey<NavigatorState>(
+    debugLabel: 'root',
+  );
+  return GoRouter(
+    navigatorKey: rootKey,
+    initialLocation: initialLocation,
   routes: <RouteBase>[
     GoRoute(
       path: '/gallery',
@@ -22,42 +29,27 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/splash',
       builder: (BuildContext context, GoRouterState state) =>
-          const PlaceholderScreen(
-            title: 'Splash',
-            description: 'Layar pembuka akan dibangun pada Checkpoint 2.',
-          ),
+          const SplashScreen(),
     ),
     GoRoute(
       path: '/login',
       builder: (BuildContext context, GoRouterState state) =>
-          const PlaceholderScreen(
-            title: 'Login',
-            description: 'Layar masuk akan dibangun pada Checkpoint 2.',
-          ),
+          const LoginScreen(),
     ),
     GoRoute(
       path: '/lupa-sandi',
       builder: (BuildContext context, GoRouterState state) =>
-          const PlaceholderScreen(
-            title: 'Lupa Kata Sandi',
-            description: 'Layar reset kata sandi akan dibangun pada Checkpoint 2.',
-          ),
+          const ForgotPasswordScreen(),
     ),
     GoRoute(
       path: '/daftar',
       builder: (BuildContext context, GoRouterState state) =>
-          const PlaceholderScreen(
-            title: 'Daftar',
-            description: 'Layar pendaftaran akan dibangun pada Checkpoint 2.',
-          ),
+          const RegisterScreen(),
     ),
     GoRoute(
       path: '/onboarding/ruang',
       builder: (BuildContext context, GoRouterState state) =>
-          const PlaceholderScreen(
-            title: 'Pilih Ruang',
-            description: 'Layar onboarding ruang akan dibangun pada Checkpoint 2.',
-          ),
+          const OnboardingRoomsScreen(),
     ),
     StatefulShellRoute.indexedStack(
       builder: (
@@ -124,7 +116,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/cari',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           const PlaceholderScreen(
             title: 'Cari',
@@ -133,7 +125,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/notifikasi',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           const PlaceholderScreen(
             title: 'Notifikasi',
@@ -142,7 +134,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/pesan',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           const PlaceholderScreen(
             title: 'Pesan',
@@ -151,7 +143,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/chat/:conversationId',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           PlaceholderScreen(
             title: 'Chat',
@@ -161,7 +153,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/tulis',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           const PlaceholderScreen(
             title: 'Tulis Postingan',
@@ -170,7 +162,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/post/:id',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           PlaceholderScreen(
             title: 'Cerita',
@@ -180,7 +172,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/ruang/:id',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           PlaceholderScreen(
             title: 'Halaman Ruang',
@@ -190,7 +182,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/event/:id',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           PlaceholderScreen(
             title: 'Detail Event',
@@ -200,7 +192,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/pengguna/:id',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           PlaceholderScreen(
             title: 'Profil Anggota',
@@ -210,7 +202,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/profil/edit',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           const PlaceholderScreen(
             title: 'Edit Profil',
@@ -219,7 +211,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/tersimpan',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           const PlaceholderScreen(
             title: 'Tersimpan',
@@ -228,7 +220,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/pengaturan',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           const PlaceholderScreen(
             title: 'Pengaturan',
@@ -237,7 +229,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/pengaturan/privasi',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           const PlaceholderScreen(
             title: 'Privasi & Keamanan',
@@ -246,7 +238,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/pengaturan/blokir',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           const PlaceholderScreen(
             title: 'Akun Diblokir',
@@ -255,7 +247,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/laporkan',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) {
         final String targetType = state.uri.queryParameters['type'] ?? 'POST';
         final String targetId = state.uri.queryParameters['id'] ?? '-';
@@ -268,7 +260,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/info/:slug',
-      parentNavigatorKey: _rootNavigatorKey,
+      parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
           PlaceholderScreen(
             title: 'Informasi',
@@ -277,4 +269,5 @@ final GoRouter appRouter = GoRouter(
           ),
     ),
   ],
-);
+  );
+}
