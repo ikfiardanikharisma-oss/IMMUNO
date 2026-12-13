@@ -5,6 +5,7 @@ import { env } from './lib/env';
 import { sendSuccess } from './lib/response';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { authRouter } from './routes/auth.routes';
+import { commentsRouter, postCommentsRouter } from './routes/comments.routes';
 import { postsRouter } from './routes/posts.routes';
 import { roomsRouter } from './routes/rooms.routes';
 
@@ -26,6 +27,8 @@ export function createApp() {
 
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/posts', postsRouter);
+  app.use('/api/v1/posts', postCommentsRouter);
+  app.use('/api/v1/comments', commentsRouter);
   app.use('/api/v1/rooms', roomsRouter);
 
   app.use(notFoundHandler);
