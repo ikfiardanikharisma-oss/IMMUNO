@@ -1,0 +1,482 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum ConditionType {
+  LUPUS
+  HASHIMOTO
+  RA
+  PSORIASIS
+  LAINNYA
+}
+
+enum WhoCanFriendRequest {
+  EVERYONE
+  NOBODY
+}
+
+enum WhoCanMessage {
+  FRIENDS_ONLY
+  NOBODY
+}
+
+enum RoomCategory {
+  KONDISI
+  GAYA_HIDUP
+  MENTAL
+  KAMPUS_KERJA
+}
+
+enum RoomRole {
+  MEMBER
+  MODERATOR
+  ADMIN
+}
+
+enum PostKind {
+  DIDENGAR
+  SARAN
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+enum ReactionType {
+  PELUK
+  SEMANGAT
+}
+
+enum CommentKind {
+  DUKUNGAN
+  SARAN
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+}
+
+enum NotificationType {
+  REACTION
+  COMMENT
+  FRIEND_REQUEST
+  FRIEND_ACCEPTED
+  ROOM_POST
+  EVENT_REMINDER
+  ROOM_JOINED
+}
+
+enum ReportTargetType {
+  POST
+  USER
+}
+
+enum ReportReason {
+  SARAN_OBAT
+  INFO_MENYESATKAN
+  PERUNDUNGAN
+  SPAM
+  KONTEN_SENSITIF
+  LAINNYA
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  RESOLVED
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Char(36)
+  email        String    @unique @db.VarChar(255)
+  passwordHash String    @db.VarChar(255)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  profile            Profile?
+  conditions         ProfileCondition[]
+  settings           UserSettings?
+  resetTokens        PasswordResetToken[]
+  roomMemberships    RoomMember[]
+  posts              Post[]
+  reactions          Reaction[]
+  comments           Comment[]
+  commentLikes       CommentLike[]
+  bookmarks          Bookmark[]
+  sentFriendships    Friendship[]         @relation("FriendshipRequester")
+  recvFriendships    Friendship[]         @relation("FriendshipAddressee")
+  blocksInitiated    Block[]              @relation("Blocker")
+  blocksReceived     Block[]              @relation("Blocked")
+  conversationsA     Conversation[]       @relation("ConversationUserA")
+  conversationsB     Conversation[]       @relation("ConversationUserB")
+  messagesSent       Message[]
+  eventsOrganized    Event[]
+  eventAttendances   EventAttendee[]
+  notifications      Notification[]       @relation("NotificationRecipient")
+  notificationsActed Notification[]       @relation("NotificationActor")
+  reportsFiled       Report[]
+}
+
+model Profile {
+  id            String   @id @default(uuid()) @db.Char(36)
+  userId        String   @unique @db.Char(36)
+  username      String   @unique @db.VarChar(30)
+  bio           String   @default("") @db.VarChar(160)
+  city          String   @default("") @db.VarChar(100)
+  ageRange      String?  @db.VarChar(30)
+  avatarUrl     String?  @db.VarChar(500)
+  showCondition Boolean  @default(false)
+  showCity      Boolean  @default(false)
+  isPrivate     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ProfileCondition {
+  id        String        @id @default(uuid()) @db.Char(36)
+  userId    String        @db.Char(36)
+  condition ConditionType
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, condition])
+  @@index([userId])
+}
+
+model UserSettings {
+  id                  String              @id @default(uuid()) @db.Char(36)
+  userId              String              @unique @db.Char(36)
+  notifSupport        Boolean             @default(true)
+  notifFriend         Boolean             @default(true)
+  notifEvent          Boolean             @default(true)
+  notifOther          Boolean             @default(true)
+  whoCanFriendRequest WhoCanFriendRequest @default(EVERYONE)
+  whoCanMessage       WhoCanMessage       @default(FRIENDS_ONLY)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Char(36)
+  userId    String    @db.Char(36)
+  tokenHash String    @unique @db.VarChar(128)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Room {
+  id           String       @id @default(uuid()) @db.Char(36)
+  name         String       @db.VarChar(100)
+  slug         String       @unique @db.VarChar(100)
+  description  String       @db.Text
+  category     RoomCategory
+  coverUrl     String?      @db.VarChar(500)
+  pinnedPostId String?      @db.Char(36)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  rules         RoomRule[]
+  members       RoomMember[]
+  posts         Post[]
+  events        Event[]
+  notifications Notification[]
+
+  @@index([category])
+}
+
+model RoomRule {
+  id        String   @id @default(uuid()) @db.Char(36)
+  roomId    String   @db.Char(36)
+  order     Int
+  title     String   @db.VarChar(150)
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, order])
+}
+
+model RoomMember {
+  id            String   @id @default(uuid()) @db.Char(36)
+  roomId        String   @db.Char(36)
+  userId        String   @db.Char(36)
+  role          RoomRole @default(MEMBER)
+  notifyEnabled Boolean  @default(true)
+  lastReadAt    DateTime @default(now())
+  joinedAt      DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+}
+
+model Post {
+  id          String    @id @default(uuid()) @db.Char(36)
+  authorId    String    @db.Char(36)
+  roomId      String    @db.Char(36)
+  kind        PostKind
+  content     String    @db.Text
+  isAnonymous Boolean   @default(false)
+  isPinned    Boolean   @default(false)
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  room          Room           @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  media         PostMedia[]
+  tags          PostTag[]
+  reactions     Reaction[]
+  comments      Comment[]
+  bookmarks     Bookmark[]
+  notifications Notification[]
+
+  @@index([roomId, createdAt])
+  @@index([authorId, createdAt])
+}
+
+model PostMedia {
+  id          String    @id @default(uuid()) @db.Char(36)
+  postId      String    @db.Char(36)
+  type        MediaType
+  url         String    @db.VarChar(500)
+  durationSec Int?
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+}
+
+model PostTag {
+  id     String @id @default(uuid()) @db.Char(36)
+  postId String @db.Char(36)
+  tag    String @db.VarChar(60)
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, tag])
+  @@index([tag])
+}
+
+model Reaction {
+  id     String       @id @default(uuid()) @db.Char(36)
+  postId String       @db.Char(36)
+  userId String       @db.Char(36)
+  type   ReactionType
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId, type])
+  @@index([userId])
+}
+
+model Comment {
+  id        String      @id @default(uuid()) @db.Char(36)
+  postId    String      @db.Char(36)
+  authorId  String      @db.Char(36)
+  kind      CommentKind
+  content   String      @db.Text
+  deletedAt DateTime?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  post   Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  likes  CommentLike[]
+
+  @@index([postId, createdAt])
+  @@index([authorId])
+}
+
+model CommentLike {
+  id        String @id @default(uuid()) @db.Char(36)
+  commentId String @db.Char(36)
+  userId    String @db.Char(36)
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@index([userId])
+}
+
+model Bookmark {
+  id     String @id @default(uuid()) @db.Char(36)
+  postId String @db.Char(36)
+  userId String @db.Char(36)
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([userId])
+}
+
+model Friendship {
+  id          String           @id @default(uuid()) @db.Char(36)
+  requesterId String           @db.Char(36)
+  addresseeId String           @db.Char(36)
+  pairKey     String           @unique @db.VarChar(75)
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  requester     User           @relation("FriendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee     User           @relation("FriendshipAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  notifications Notification[]
+
+  @@index([requesterId])
+  @@index([addresseeId])
+}
+
+model Block {
+  id        String @id @default(uuid()) @db.Char(36)
+  blockerId String @db.Char(36)
+  blockedId String @db.Char(36)
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model Conversation {
+  id        String   @id @default(uuid()) @db.Char(36)
+  userAId   String   @db.Char(36)
+  userBId   String   @db.Char(36)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userA    User      @relation("ConversationUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB    User      @relation("ConversationUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@unique([userAId, userBId])
+  @@index([userBId])
+}
+
+model Message {
+  id             String      @id @default(uuid()) @db.Char(36)
+  conversationId String      @db.Char(36)
+  senderId       String      @db.Char(36)
+  type           MessageType @default(TEXT)
+  content        String?     @db.Text
+  imageUrl       String?     @db.VarChar(500)
+  readAt         DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+}
+
+model Event {
+  id           String   @id @default(uuid()) @db.Char(36)
+  roomId       String   @db.Char(36)
+  organizerId  String   @db.Char(36)
+  title        String   @db.VarChar(200)
+  description  String   @db.Text
+  startAt      DateTime
+  locationName String?  @db.VarChar(255)
+  locationUrl  String?  @db.VarChar(500)
+  isOnline     Boolean  @default(false)
+  coverUrl     String?  @db.VarChar(500)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  room          Room            @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  organizer     User            @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  attendees     EventAttendee[]
+  notifications Notification[]
+
+  @@index([roomId, startAt])
+}
+
+model EventAttendee {
+  id      String @id @default(uuid()) @db.Char(36)
+  eventId String @db.Char(36)
+  userId  String @db.Char(36)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+}
+
+model Notification {
+  id           String           @id @default(uuid()) @db.Char(36)
+  userId       String           @db.Char(36)
+  type         NotificationType
+  actorId      String?          @db.Char(36)
+  postId       String?          @db.Char(36)
+  roomId       String?          @db.Char(36)
+  eventId      String?          @db.Char(36)
+  friendshipId String?          @db.Char(36)
+  readAt       DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  user       User        @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor      User?       @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+  post       Post?       @relation(fields: [postId], references: [id], onDelete: SetNull)
+  room       Room?       @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  event      Event?      @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  friendship Friendship? @relation(fields: [friendshipId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+}
+
+model Report {
+  id         String           @id @default(uuid()) @db.Char(36)
+  reporterId String           @db.Char(36)
+  targetType ReportTargetType
+  targetId   String           @db.Char(36)
+  reason     ReportReason
+  detail     String?          @db.Text
+  status     ReportStatus     @default(OPEN)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  reporter User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status])
+}
