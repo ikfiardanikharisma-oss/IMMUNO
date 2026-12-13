@@ -135,6 +135,11 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
                   const SizedBox(height: AppSpacing.gapChip),
                   if (roomsAsync.isLoading)
                     const ListTileSkeleton()
+                  else if (roomsAsync.hasError)
+                    ErrorState(
+                      message: roomsAsync.error.toString(),
+                      onRetry: () => ref.read(roomsProvider.notifier).refresh(),
+                    )
                   else if (joinedRooms.isEmpty)
                     EmptyState(
                       title: 'Belum bergabung ke Ruang',

@@ -54,7 +54,9 @@ class FeedPostItem extends ConsumerWidget {
           : null,
       onHugTap: () async {
         try {
-          await ref.read(feedProvider.notifier).toggleHug(post.id);
+          await ref
+              .read(feedProvider.notifier)
+              .toggleHug(post.id, currentPost: post);
         } catch (error) {
           if (!context.mounted) return;
           showAppSnackBar(context, error.toString());
@@ -62,7 +64,9 @@ class FeedPostItem extends ConsumerWidget {
       },
       onSpiritTap: () async {
         try {
-          await ref.read(feedProvider.notifier).toggleSpirit(post.id);
+          await ref
+              .read(feedProvider.notifier)
+              .toggleSpirit(post.id, currentPost: post);
         } catch (error) {
           if (!context.mounted) return;
           showAppSnackBar(context, error.toString());

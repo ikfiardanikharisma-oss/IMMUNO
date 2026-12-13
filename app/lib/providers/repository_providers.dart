@@ -48,7 +48,14 @@ final Provider<RoomRepository> roomRepositoryProvider = Provider<RoomRepository>
 );
 
 final Provider<PostRepository> postRepositoryProvider = Provider<PostRepository>(
-  (Ref ref) => MockPostRepository(),
+  (Ref ref) {
+    if (ref.watch(useMockApiProvider)) {
+      return MockPostRepository();
+    }
+    return ApiPostRepository(
+      apiClient: ref.read(apiClientProvider),
+    );
+  },
 );
 
 final Provider<FriendRepository> friendRepositoryProvider =

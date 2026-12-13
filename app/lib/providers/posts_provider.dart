@@ -44,21 +44,25 @@ class FeedState {
   const FeedState({
     required this.items,
     required this.hasMore,
+    this.nextCursor,
     this.isLoadingMore = false,
   });
 
   final List<Post> items;
   final bool hasMore;
+  final String? nextCursor;
   final bool isLoadingMore;
 
   FeedState copyWith({
     List<Post>? items,
     bool? hasMore,
+    String? nextCursor,
     bool? isLoadingMore,
   }) {
     return FeedState(
       items: items ?? this.items,
       hasMore: hasMore ?? this.hasMore,
+      nextCursor: nextCursor ?? this.nextCursor,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     );
   }
@@ -94,7 +98,11 @@ class FeedNotifier extends AsyncNotifier<FeedState> {
           offset: 0,
           limit: AppConstants.feedPageSize,
         );
-    return FeedState(items: page.items, hasMore: page.hasMore);
+    return FeedState(
+      items: page.items,
+      hasMore: page.hasMore,
+      nextCursor: page.nextCursor,
+    );
   }
 
   Future<void> refresh() async {
@@ -116,12 +124,14 @@ class FeedNotifier extends AsyncNotifier<FeedState> {
             joinedRoomIds: _joinedRoomIds(),
             friendIds: friendIds,
             offset: current.items.length,
+            cursor: current.nextCursor,
             limit: AppConstants.feedPageSize,
           );
       state = AsyncData<FeedState>(
         FeedState(
           items: <Post>[...current.items, ...next.items],
           hasMore: next.hasMore,
+          nextCursor: next.nextCursor,
           isLoadingMore: false,
         ),
       );
@@ -183,52 +193,84 @@ class FeedNotifier extends AsyncNotifier<FeedState> {
     );
   }
 
-  Future<void> toggleHug(String postId) async {
+  Future<void> toggleHug(String postId, {Post? currentPost}) async {
     final FeedState? current = state.value;
     final Post? optimisticSource = current?.items
-        .cast<Post?>()
-        .firstWhere((Post? p) => p?.id == postId, orElse: () => null);
+            .cast<Post?>()
+            .firstWhere((Post? p) => p?.id == postId, orElse: () => null) ??
+        currentPost;
+
     if (optimisticSource != null) {
       final bool next = !optimisticSource.hasHugged;
-      _replacePostInFeed(
-        optimisticSource.copyWith(
-          hasHugged: next,
-          hugCount: next
-              ? optimisticSource.hugCount + 1
-              : (optimisticSource.hugCount - 1).clamp(0, 9999),
-        ),
+      final Post optimistic = optimisticSource.copyWith(
+        hasHugged: next,
+        hugCount: next
+            ? optimisticSource.hugCount + 1
+            : (optimisticSource.hugCount - 1).clamp(0, 9999),
       );
+      _replacePostInFeed(optimistic);
+      ref.read(postDetailProvider(postId).notifier).setOptimistic(optimistic);
     }
-    final Post synced = await ref
-        .read(postRepositoryProvider)
-        .toggleHug(postId, viewerId: _viewerId);
-    _replacePostInFeed(synced);
-    ref.invalidate(postDetailProvider(postId));
-    ref.invalidate(savedPostsProvider);
+
+    try {
+      final Post synced = await ref.read(postRepositoryProvider).toggleHug(
+            postId,
+            viewerId: _viewerId,
+            isCurrentlyActive: optimisticSource?.hasHugged,
+            basePost: optimisticSource,
+          );
+      _replacePostInFeed(synced);
+      ref.read(postDetailProvider(postId).notifier).setOptimistic(synced);
+      ref.invalidate(savedPostsProvider);
+    } catch (_) {
+      if (optimisticSource != null) {
+        _replacePostInFeed(optimisticSource);
+        ref
+            .read(postDetailProvider(postId).notifier)
+            .setOptimistic(optimisticSource);
+      }
+      rethrow;
+    }
   }
 
-  Future<void> toggleSpirit(String postId) async {
+  Future<void> toggleSpirit(String postId, {Post? currentPost}) async {
     final FeedState? current = state.value;
     final Post? optimisticSource = current?.items
-        .cast<Post?>()
-        .firstWhere((Post? p) => p?.id == postId, orElse: () => null);
+            .cast<Post?>()
+            .firstWhere((Post? p) => p?.id == postId, orElse: () => null) ??
+        currentPost;
+
     if (optimisticSource != null) {
       final bool next = !optimisticSource.hasSpirited;
-      _replacePostInFeed(
-        optimisticSource.copyWith(
-          hasSpirited: next,
-          spiritCount: next
-              ? optimisticSource.spiritCount + 1
-              : (optimisticSource.spiritCount - 1).clamp(0, 9999),
-        ),
+      final Post optimistic = optimisticSource.copyWith(
+        hasSpirited: next,
+        spiritCount: next
+            ? optimisticSource.spiritCount + 1
+            : (optimisticSource.spiritCount - 1).clamp(0, 9999),
       );
+      _replacePostInFeed(optimistic);
+      ref.read(postDetailProvider(postId).notifier).setOptimistic(optimistic);
     }
-    final Post synced = await ref
-        .read(postRepositoryProvider)
-        .toggleSpirit(postId, viewerId: _viewerId);
-    _replacePostInFeed(synced);
-    ref.invalidate(postDetailProvider(postId));
-    ref.invalidate(savedPostsProvider);
+
+    try {
+      final Post synced = await ref.read(postRepositoryProvider).toggleSpirit(
+            postId,
+            viewerId: _viewerId,
+            isCurrentlyActive: optimisticSource?.hasSpirited,
+            basePost: optimisticSource,
+          );
+      _replacePostInFeed(synced);
+      ref.read(postDetailProvider(postId).notifier).setOptimistic(synced);
+      ref.invalidate(savedPostsProvider);
+    } catch (_) {
+      if (optimisticSource != null) {
+        _replacePostInFeed(optimisticSource);
+        ref
+            .read(postDetailProvider(postId).notifier)
+            .setOptimistic(optimisticSource);
+      }
+      rethrow;
+    }
   }
 
   Future<void> toggleBookmark(String postId) async {

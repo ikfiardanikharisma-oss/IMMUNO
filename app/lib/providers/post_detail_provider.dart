@@ -23,6 +23,12 @@ class PostDetailNotifier extends AsyncNotifier<Post?> {
     state = const AsyncLoading<Post?>();
     state = await AsyncValue.guard(() => build());
   }
+
+  void setOptimistic(Post post) {
+    if (state.hasValue) {
+      state = AsyncData<Post?>(post);
+    }
+  }
 }
 
 final postDetailProvider =
