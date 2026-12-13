@@ -8,6 +8,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/app_snackbar.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../data/models/models.dart';
 import '../../../providers/session_provider.dart';
@@ -36,10 +37,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _bootstrap() async {
-    final User? user = await ref.read(sessionProvider.future);
+    User? user;
+    String? errorMsg;
+    try {
+      user = await ref.read(sessionProvider.future);
+    } catch (error) {
+      errorMsg = error.toString();
+    }
     await Future<void>.delayed(const Duration(milliseconds: 800));
     if (!mounted || _navigated) return;
     _navigated = true;
+    if (errorMsg != null) {
+      showAppSnackBar(context, errorMsg);
+    }
     context.go(user != null ? '/beranda' : '/login');
   }
 

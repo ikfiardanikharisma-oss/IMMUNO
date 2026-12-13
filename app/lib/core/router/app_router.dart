@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/models/models.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/onboarding_rooms_screen.dart';
@@ -12,19 +14,68 @@ import '../../features/home/screens/home_screen.dart';
 import '../../features/home/screens/post_detail_screen.dart';
 import '../../features/home/screens/saved_posts_screen.dart';
 import '../../features/search/screens/search_screen.dart';
+import '../../providers/session_provider.dart';
 import 'app_shell.dart';
 import 'placeholder_screen.dart';
 
-/// Konfigurasi seluruh rute aplikasi Immuno (Bagian 3 00_MASTER_CONTEXT.md).
-final GoRouter appRouter = buildAppRouter();
+class _RouterRefreshNotifier extends ChangeNotifier {
+  _RouterRefreshNotifier(Ref ref) {
+    ref.listen<AsyncValue<User?>>(
+      sessionProvider,
+      (AsyncValue<User?>? prev, AsyncValue<User?> next) => notifyListeners(),
+    );
+  }
+}
 
-GoRouter buildAppRouter({String initialLocation = '/splash'}) {
+final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
+  final _RouterRefreshNotifier refreshNotifier = _RouterRefreshNotifier(ref);
+  ref.onDispose(refreshNotifier.dispose);
+  return buildAppRouter(ref: ref, refreshListenable: refreshNotifier);
+});
+
+bool _isPublicPath(String path) {
+  return path == '/splash' ||
+      path == '/login' ||
+      path == '/daftar' ||
+      path == '/lupa-sandi' ||
+      path == '/gallery' ||
+      path.startsWith('/info/');
+}
+
+/// Konfigurasi seluruh rute aplikasi Immuno (Bagian 3 00_MASTER_CONTEXT.md).
+GoRouter buildAppRouter({
+  String initialLocation = '/splash',
+  Ref? ref,
+  Listenable? refreshListenable,
+}) {
   final GlobalKey<NavigatorState> rootKey = GlobalKey<NavigatorState>(
     debugLabel: 'root',
   );
   return GoRouter(
     navigatorKey: rootKey,
     initialLocation: initialLocation,
+    refreshListenable: refreshListenable,
+    redirect: ref == null
+        ? null
+        : (BuildContext context, GoRouterState state) {
+            final AsyncValue<User?> session = ref.read(sessionProvider);
+            final String loc = state.matchedLocation;
+            final bool isPublic = _isPublicPath(loc);
+
+            if (session.isLoading && !session.hasValue) {
+              return isPublic ? null : '/splash';
+            }
+
+            final User? user = session.value;
+            if (user == null) {
+              return isPublic ? null : '/login';
+            }
+
+            if (loc == '/login' || loc == '/lupa-sandi') {
+              return '/beranda';
+            }
+            return null;
+          },
   routes: <RouteBase>[
     GoRoute(
       path: '/gallery',

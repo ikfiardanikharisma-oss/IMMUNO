@@ -15,18 +15,19 @@ Future<void> main() async {
   runApp(const ProviderScope(child: ImmunoApp()));
 }
 
-class ImmunoApp extends StatelessWidget {
+class ImmunoApp extends ConsumerWidget {
   const ImmunoApp({super.key, this.router});
 
   final GoRouter? router;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final GoRouter effectiveRouter = router ?? ref.watch(appRouterProvider);
     return MaterialApp.router(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      routerConfig: router ?? appRouter,
+      routerConfig: effectiveRouter,
     );
   }
 }

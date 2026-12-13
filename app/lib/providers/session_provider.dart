@@ -48,6 +48,11 @@ class SessionNotifier extends AsyncNotifier<User?> {
     await ref.read(authRepositoryProvider).logout();
     state = const AsyncData<User?>(null);
   }
+
+  /// Dipanggil interceptor saat menerima 401 pada endpoint terproteksi.
+  void handleUnauthorized() {
+    state = const AsyncData<User?>(null);
+  }
 }
 
 final AsyncNotifierProvider<SessionNotifier, User?> sessionProvider =
