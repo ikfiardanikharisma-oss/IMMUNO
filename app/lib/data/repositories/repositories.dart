@@ -1,4 +1,5 @@
 export 'api_auth_repository.dart';
+export 'api_post_repository.dart';
 export 'api_room_repository.dart';
 export 'auth_repository.dart';
 export 'chat_repository.dart';

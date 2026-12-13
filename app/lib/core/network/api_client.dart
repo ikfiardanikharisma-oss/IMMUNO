@@ -115,6 +115,38 @@ class ApiClient {
     }
   }
 
+  Future<Map<String, dynamic>> put(
+    String path, {
+    Object? data,
+  }) async {
+    try {
+      final Response<dynamic> response = await _dio.put<dynamic>(
+        path,
+        data: data,
+      );
+      return _extractBody(response);
+    } on DioException catch (err) {
+      throw _mapDioException(err);
+    }
+  }
+
+  Future<Map<String, dynamic>> delete(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    try {
+      final Response<dynamic> response = await _dio.delete<dynamic>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+      );
+      return _extractBody(response);
+    } on DioException catch (err) {
+      throw _mapDioException(err);
+    }
+  }
+
   Map<String, dynamic> _extractBody(Response<dynamic> response) {
     final dynamic raw = response.data;
     if (raw is Map<String, dynamic>) {

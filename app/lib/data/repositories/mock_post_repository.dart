@@ -95,6 +95,7 @@ class MockPostRepository implements PostRepository {
     required List<String> joinedRoomIds,
     required List<String> friendIds,
     int offset = 0,
+    String? cursor,
     int limit = AppConstants.feedPageSize,
   }) async {
     await simulateMockNetwork();
@@ -213,7 +214,12 @@ class MockPostRepository implements PostRepository {
   }
 
   @override
-  Future<Post> toggleHug(String postId, {required String viewerId}) async {
+  Future<Post> toggleHug(
+    String postId, {
+    required String viewerId,
+    bool? isCurrentlyActive,
+    Post? basePost,
+  }) async {
     final int idx = _posts.indexWhere((Post p) => p.id == postId);
     if (idx < 0) throw const AppException('Postingan tidak ditemukan.');
     final Post current = _posts[idx];
@@ -227,7 +233,12 @@ class MockPostRepository implements PostRepository {
   }
 
   @override
-  Future<Post> toggleSpirit(String postId, {required String viewerId}) async {
+  Future<Post> toggleSpirit(
+    String postId, {
+    required String viewerId,
+    bool? isCurrentlyActive,
+    Post? basePost,
+  }) async {
     final int idx = _posts.indexWhere((Post p) => p.id == postId);
     if (idx < 0) throw const AppException('Postingan tidak ditemukan.');
     final Post current = _posts[idx];

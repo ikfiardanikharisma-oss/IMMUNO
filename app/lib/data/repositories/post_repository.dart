@@ -5,10 +5,12 @@ class FeedPage {
   const FeedPage({
     required this.items,
     required this.hasMore,
+    this.nextCursor,
   });
 
   final List<Post> items;
   final bool hasMore;
+  final String? nextCursor;
 }
 
 abstract class PostRepository {
@@ -19,6 +21,7 @@ abstract class PostRepository {
     required List<String> joinedRoomIds,
     required List<String> friendIds,
     int offset = 0,
+    String? cursor,
     int limit = AppConstants.feedPageSize,
   });
 
@@ -54,8 +57,18 @@ abstract class PostRepository {
     required String viewerId,
   });
 
-  Future<Post> toggleHug(String postId, {required String viewerId});
-  Future<Post> toggleSpirit(String postId, {required String viewerId});
+  Future<Post> toggleHug(
+    String postId, {
+    required String viewerId,
+    bool? isCurrentlyActive,
+    Post? basePost,
+  });
+  Future<Post> toggleSpirit(
+    String postId, {
+    required String viewerId,
+    bool? isCurrentlyActive,
+    Post? basePost,
+  });
   Future<Post> toggleBookmark(String postId, {required String viewerId});
   Future<List<Comment>> getComments(String postId);
   Future<Comment> addComment({
