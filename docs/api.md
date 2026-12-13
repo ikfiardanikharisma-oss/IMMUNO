@@ -57,3 +57,23 @@ Semua endpoint di bawah wajib Bearer token (`requireAuth`).
 - `DELETE /posts/:id/reaction`
   - Body `{ "type": "PELUK|SEMANGAT" }` atau query `?type=PELUK|SEMANGAT` (idempoten).
   - Respons `200`: `{ "success": true, "data": { "postId": "...", "type": "PELUK", "active": false, "reactionCounts": { ... }, "myReactions": [...] }, "message": "Reaksi dibatalkan." }`
+
+
+## Komentar (Tahap 5 — API Komentar)
+Semua endpoint di bawah wajib Bearer token (`requireAuth`).
+
+- `GET /posts/:id/comments?cursor=`
+  - Daftar komentar urut terlama ke terbaru, paginasi cursor, dengan `nextCursor` (`string | null`).
+  - Komentar dari pengguna yang saling blokir disembunyikan (D-02). Postingan yang tidak boleh dilihat (privat non-teman, diblokir, terhapus) mengembalikan `404`.
+  - Respons `200`: `{ "success": true, "data": { "comments": [...], "nextCursor": "..." }, "message": "..." }`
+  - Isi tiap komentar: `id`, `postId`, `kind`, `content`, `isAnonymous`, `isOwnComment`, `author` (`null` bila anonim), `createdAt`.
+- `POST /posts/:id/comments`
+  - Body: `{ "kind": "DUKUNGAN|SARAN", "content": "..." }` (`content` wajib, dipotong spasi, maksimal `COMMENT_MAX_CHARS`).
+  - Aturan D-03/D-04: postingan `DIDENGAR` hanya menerima `DUKUNGAN`; `SARAN` ditolak `400` dengan pesan "Postingan "Butuh Didengar" hanya menerima komentar dukungan, bukan saran." Postingan `SARAN` menerima keduanya.
+  - Aturan D-01: bila penulis postingan anonim berkomentar di postingannya sendiri, komentarnya juga `author: null`.
+  - Respons `200`: `{ "success": true, "data": { "comment": { ... } }, "message": "Komentar berhasil dikirim." }`
+- `DELETE /comments/:id`
+  - Hanya pemilik komentar (`403` bila bukan). Soft delete: komentar tidak muncul lagi di daftar dan tidak dihitung di `commentCount`.
+  - Respons `200`: `{ "success": true, "data": { "deletedId": "<uuid>" }, "message": "..." }`
+  - Galat: `404` bila komentar atau postingannya sudah terhapus.
+- Tanpa token: semua endpoint mengembalikan `401`.
