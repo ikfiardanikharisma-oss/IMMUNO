@@ -9,6 +9,7 @@ import 'package:immuno/core/router/app_router.dart';
 import 'package:immuno/core/utils/app_date_utils.dart';
 import 'package:immuno/data/mock/mock_data.dart';
 import 'package:immuno/main.dart';
+import 'package:immuno/providers/repository_providers.dart';
 
 void main() {
   setUpAll(() async {
@@ -34,6 +35,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [useMockApiProvider.overrideWithValue(true)],
         child: ImmunoApp(router: buildAppRouter(initialLocation: '/gallery')),
       ),
     );
@@ -53,6 +55,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [useMockApiProvider.overrideWithValue(true)],
         child: ImmunoApp(router: buildAppRouter(initialLocation: '/splash')),
       ),
     );
@@ -76,6 +79,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [useMockApiProvider.overrideWithValue(true)],
         child: ImmunoApp(router: buildAppRouter(initialLocation: '/login')),
       ),
     );
@@ -112,6 +116,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [useMockApiProvider.overrideWithValue(true)],
         child: ImmunoApp(router: buildAppRouter(initialLocation: '/daftar')),
       ),
     );
@@ -150,6 +155,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [useMockApiProvider.overrideWithValue(true)],
         child: ImmunoApp(
           router: buildAppRouter(initialLocation: '/lupa-sandi'),
         ),
@@ -175,6 +181,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [useMockApiProvider.overrideWithValue(true)],
         child: ImmunoApp(router: buildAppRouter(initialLocation: '/beranda')),
       ),
     );
@@ -209,6 +216,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [useMockApiProvider.overrideWithValue(true)],
         child: ImmunoApp(router: buildAppRouter(initialLocation: '/post/p_2')),
       ),
     );
@@ -251,6 +259,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [useMockApiProvider.overrideWithValue(true)],
         child: ImmunoApp(router: buildAppRouter(initialLocation: '/tulis')),
       ),
     );
@@ -261,6 +270,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [useMockApiProvider.overrideWithValue(true)],
         child: ImmunoApp(router: buildAppRouter(initialLocation: '/tersimpan')),
       ),
     );
@@ -270,6 +280,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [useMockApiProvider.overrideWithValue(true)],
         child: ImmunoApp(router: buildAppRouter(initialLocation: '/cari')),
       ),
     );
