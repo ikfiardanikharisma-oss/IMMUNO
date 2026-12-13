@@ -1,0 +1,33 @@
+import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import { env } from './lib/env';
+import { sendSuccess } from './lib/response';
+import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
+import { authRouter } from './routes/auth.routes';
+import { roomsRouter } from './routes/rooms.routes';
+
+export function createApp() {
+  const app = express();
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN.split(','),
+      credentials: true,
+    }),
+  );
+  app.use(express.json({ limit: '1mb' }));
+
+  app.get('/api/v1/health', (_req, res) => {
+    sendSuccess(res, { status: 'ok' }, 'Immuno API berjalan.');
+  });
+
+  app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/rooms', roomsRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
