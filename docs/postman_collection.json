@@ -7,7 +7,8 @@
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
     { "key": "token", "value": "" },
-    { "key": "roomId", "value": "" }
+    { "key": "roomId", "value": "" },
+    { "key": "postId", "value": "" }
   ],
   "item": [
     {
@@ -180,6 +181,89 @@
           "raw": "{\n  \"roomIds\": [\"{{roomId}}\"]\n}"
         },
         "url": "{{baseUrl}}/rooms/join"
+      }
+    },
+    {
+      "name": "Posts - Feed (simpan postId)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.success && json.data && json.data.posts && json.data.posts.length > 0) {",
+              "  pm.collectionVariables.set('postId', json.data.posts[0].id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/posts?feed=for-you"
+      }
+    },
+    {
+      "name": "Posts - Detail (200)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/posts/{{postId}}"
+      }
+    },
+    {
+      "name": "Posts - Detail Tidak Ada (404)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/posts/00000000-0000-0000-0000-000000000000"
+      }
+    },
+    {
+      "name": "Posts - Create Anonim (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"kind\": \"DIDENGAR\",\n  \"content\": \"Hari ini butuh didengar sebentar. #ruangaman\",\n  \"isAnonymous\": true\n}"
+        },
+        "url": "{{baseUrl}}/posts"
+      }
+    },
+    {
+      "name": "Posts - Put Reaction PELUK",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"PELUK\"\n}"
+        },
+        "url": "{{baseUrl}}/posts/{{postId}}/reaction"
+      }
+    },
+    {
+      "name": "Posts - Delete Reaction PELUK",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"PELUK\"\n}"
+        },
+        "url": "{{baseUrl}}/posts/{{postId}}/reaction"
       }
     }
   ]

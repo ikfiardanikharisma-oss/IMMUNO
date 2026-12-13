@@ -35,3 +35,25 @@ Format respons standar:
 - `POST /rooms/join` _(Bearer token)_
   - Body: `{ "roomIds": ["<uuid>"] }`
   - Respons `200`: `{ "success": true, "data": { "joinedRoomIds": [...] }, "message": "Berhasil bergabung ke Ruang pilihan." }`
+
+
+## Postingan (Tahap 5 — API Inti)
+Semua endpoint di bawah wajib Bearer token (`requireAuth`).
+
+- `GET /posts?feed=for-you|rooms&roomId=&cursor=`
+  - Mengembalikan maksimal `FEED_PAGE_SIZE` (`10`) postingan terbaru beserta `nextCursor` (`string | null`).
+  - Menegakkan D-01 (`author: null` untuk postingan anonim, dengan `isOwnPost: boolean`) dan D-02 (menyembunyikan postingan akun privat non-teman dan pengguna saling blokir).
+  - Respons `200`: `{ "success": true, "data": { "posts": [...], "nextCursor": "..." }, "message": "Daftar postingan termuat." }`
+- `GET /posts/:id`
+  - Respons `200`: `{ "success": true, "data": { "post": { ... } }, "message": "Detail postingan termuat." }`
+  - Galat: `404` bila tidak ada, terhapus, diblokir, atau akun privat non-teman.
+- `POST /posts`
+  - Body: `{ "roomId": "<uuid>", "kind": "DIDENGAR|SARAN", "content": "...", "isAnonymous": false, "media": [{ "type": "IMAGE|VIDEO", "url": "https://...", "durationSec": 30 }] }`
+  - Validasi: anggota harus tergabung di `roomId` (`403` jika belum), `content` 1–2000 karakter, maks. 4 foto atau 1 video (maks. 60 detik, tidak boleh dicampur). Hashtag `#tag` diparsing ke `PostTag`.
+  - Respons `201`: `{ "success": true, "data": { "post": { ... } }, "message": "Postingan berhasil dibuat." }`
+- `PUT /posts/:id/reaction`
+  - Body: `{ "type": "PELUK|SEMANGAT" }` (idempoten; postingan `SARAN` menolak `SEMANGAT` dengan `400`).
+  - Respons `200`: `{ "success": true, "data": { "postId": "...", "type": "PELUK", "active": true, "reactionCounts": { "PELUK": 1, "SEMANGAT": 0 }, "myReactions": ["PELUK"] }, "message": "Reaksi ditambahkan." }`
+- `DELETE /posts/:id/reaction`
+  - Body `{ "type": "PELUK|SEMANGAT" }` atau query `?type=PELUK|SEMANGAT` (idempoten).
+  - Respons `200`: `{ "success": true, "data": { "postId": "...", "type": "PELUK", "active": false, "reactionCounts": { ... }, "myReactions": [...] }, "message": "Reaksi dibatalkan." }`
