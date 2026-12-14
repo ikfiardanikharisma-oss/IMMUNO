@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/models.dart';
+import '../data/repositories/post_repository.dart';
 import 'posts_provider.dart';
 import 'repository_providers.dart';
 
@@ -185,4 +186,52 @@ class UserProfileNotifier extends AsyncNotifier<Friend?> {
 final userProfileProvider =
     AsyncNotifierProvider.family<UserProfileNotifier, Friend?, String>(
       UserProfileNotifier.new,
+    );
+
+class UserPostsNotifier extends AsyncNotifier<FeedState> {
+  UserPostsNotifier(this.userId);
+
+  final String userId;
+
+  @override
+  Future<FeedState> build() async {
+    final FeedPage page =
+        await ref.read(postRepositoryProvider).getUserPostsPage(userId);
+    return FeedState(
+      items: page.items,
+      hasMore: page.hasMore,
+      nextCursor: page.nextCursor,
+    );
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading<FeedState>();
+    state = await AsyncValue.guard(() => build());
+  }
+
+  Future<void> loadMore() async {
+    final FeedState? current = state.value;
+    if (current == null || !current.hasMore || current.isLoadingMore) return;
+    state = AsyncData<FeedState>(current.copyWith(isLoadingMore: true));
+    try {
+      final FeedPage next = await ref
+          .read(postRepositoryProvider)
+          .getUserPostsPage(userId, cursor: current.nextCursor);
+      state = AsyncData<FeedState>(
+        FeedState(
+          items: <Post>[...current.items, ...next.items],
+          hasMore: next.hasMore,
+          nextCursor: next.nextCursor,
+          isLoadingMore: false,
+        ),
+      );
+    } catch (_) {
+      state = AsyncData<FeedState>(current.copyWith(isLoadingMore: false));
+    }
+  }
+}
+
+final userPostsProvider =
+    AsyncNotifierProvider.family<UserPostsNotifier, FeedState, String>(
+      UserPostsNotifier.new,
     );

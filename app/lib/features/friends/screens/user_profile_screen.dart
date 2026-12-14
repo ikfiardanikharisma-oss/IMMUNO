@@ -11,6 +11,8 @@ import '../../../core/utils/app_snackbar.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../data/models/models.dart';
 import '../../../providers/friends_provider.dart';
+import '../../../providers/posts_provider.dart';
+import '../../home/widgets/feed_post_item.dart';
 
 /// Layar Profil Pengguna Lain (/pengguna/:id) dengan 4 kondisi tombol (D-07) & Blokir.
 class UserProfileScreen extends ConsumerStatefulWidget {
@@ -155,80 +157,163 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                   }
 
                   final User user = friend.user;
-                  return ListView(
-                    padding: AppSpacing.screenPadding,
-                    children: <Widget>[
-                      Container(
-                        padding: AppSpacing.cardPadding,
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: AppRadius.cardAll,
-                          border: Border.all(
-                            color: AppColors.borderSoft,
-                            width: 1,
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Row(
-                              children: <Widget>[
-                                AppAvatar(
-                                  name: user.username,
-                                  imageUrl: user.avatarUrl,
-                                  size: 56,
-                                ),
-                                const SizedBox(width: AppSpacing.gapSection),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        '@${user.username}',
-                                        style: AppTextStyles.h2,
-                                      ),
-                                      if (user.city.isNotEmpty) ...<Widget>[
-                                        const SizedBox(height: AppSpacing.xs),
-                                        Text(
-                                          user.city,
-                                          style: AppTextStyles.meta,
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              ],
+                  final bool isPrivateLocked =
+                      user.isPrivate && friend.status != FriendshipStatus.friends;
+                  final AsyncValue<FeedState> postsAsync = ref.watch(
+                    userPostsProvider(widget.userId),
+                  );
+
+                  return NotificationListener<ScrollNotification>(
+                    onNotification: (ScrollNotification notification) {
+                      if (notification.metrics.extentAfter < 160) {
+                        ref
+                            .read(userPostsProvider(widget.userId).notifier)
+                            .loadMore();
+                      }
+                      return false;
+                    },
+                    child: ListView(
+                      padding: AppSpacing.screenPadding,
+                      children: <Widget>[
+                        Container(
+                          padding: AppSpacing.cardPadding,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: AppRadius.cardAll,
+                            border: Border.all(
+                              color: AppColors.borderSoft,
+                              width: 1,
                             ),
-                            if (user.bio.isNotEmpty) ...<Widget>[
-                              const SizedBox(height: AppSpacing.gapChip),
-                              Text(user.bio, style: AppTextStyles.body),
-                            ],
-                            if (user.conditions.isNotEmpty) ...<Widget>[
-                              const SizedBox(height: AppSpacing.gapChip),
-                              Wrap(
-                                spacing: AppSpacing.gapChip,
-                                runSpacing: AppSpacing.gapChip,
-                                children: user.conditions
-                                    .map((String c) => AppTag(label: c))
-                                    .toList(growable: false),
+                          ),
+                          child: Column(
+                            children: <Widget>[
+                              AppAvatar(
+                                name: user.username,
+                                imageUrl: user.avatarUrl,
+                                size: 64,
                               ),
-                            ],
-                            if (user.isPrivate &&
-                                friend.status !=
-                                    FriendshipStatus.friends) ...<Widget>[
                               const SizedBox(height: AppSpacing.gapChip),
                               Text(
-                                'Akun ini privat. Berteman untuk melihat detail profilnya.',
-                                style: AppTextStyles.meta,
+                                '@${user.username}',
+                                style: AppTextStyles.h2,
+                                textAlign: TextAlign.center,
                               ),
+                              if (user.conditions.isNotEmpty) ...<Widget>[
+                                const SizedBox(height: AppSpacing.gapChip),
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  spacing: AppSpacing.gapChip,
+                                  runSpacing: AppSpacing.gapChip,
+                                  children: user.conditions
+                                      .map((String c) => AppTag(label: c))
+                                      .toList(growable: false),
+                                ),
+                              ],
+                              if (user.city.isNotEmpty) ...<Widget>[
+                                const SizedBox(height: AppSpacing.xs),
+                                Text(
+                                  user.city,
+                                  style: AppTextStyles.meta,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                              if (user.bio.isNotEmpty) ...<Widget>[
+                                const SizedBox(height: AppSpacing.gapChip),
+                                Text(
+                                  user.bio,
+                                  style: AppTextStyles.body,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                              if (!isPrivateLocked) ...<Widget>[
+                                const SizedBox(height: AppSpacing.gapSection),
+                                Row(
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: StatPair(
+                                        value: '${user.postCount}',
+                                        label: 'Postingan',
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: StatPair(
+                                        value: '${user.friendCount}',
+                                        label: 'Teman',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                              if (isPrivateLocked) ...<Widget>[
+                                const SizedBox(height: AppSpacing.gapChip),
+                                Text(
+                                  'Akun ini privat. Berteman untuk melihat detail profilnya.',
+                                  style: AppTextStyles.meta,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                              const SizedBox(height: AppSpacing.gapSection),
+                              _buildActionButton(friend),
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.gapSection),
-                      _buildActionButton(friend),
-                    ],
+                        if (!isPrivateLocked &&
+                            user.joinedRoomIds.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: AppSpacing.gapSection),
+                          Text('Ruang diikuti', style: AppTextStyles.h3),
+                          const SizedBox(height: AppSpacing.gapChip),
+                          Wrap(
+                            spacing: AppSpacing.gapChip,
+                            runSpacing: AppSpacing.gapChip,
+                            children: user.joinedRoomIds
+                                .map((String r) => AppTag(label: r))
+                                .toList(growable: false),
+                          ),
+                        ],
+                        if (!isPrivateLocked) ...<Widget>[
+                          const SizedBox(height: AppSpacing.gapSection),
+                          Text('Postingan', style: AppTextStyles.h3),
+                          const SizedBox(height: AppSpacing.gapChip),
+                          postsAsync.when(
+                            loading: () => const Column(
+                              children: <Widget>[
+                                PostCardSkeleton(),
+                                SizedBox(height: AppSpacing.gapSection),
+                                PostCardSkeleton(),
+                              ],
+                            ),
+                            error: (Object err, StackTrace st) => ErrorState(
+                              message: err.toString(),
+                              onRetry: () => ref
+                                  .read(userPostsProvider(widget.userId).notifier)
+                                  .refresh(),
+                            ),
+                            data: (FeedState feed) {
+                              if (feed.items.isEmpty) {
+                                return const EmptyState(
+                                  icon: LucideIcons.heart,
+                                  title: 'Belum ada postingan',
+                                  message:
+                                      'Pengguna ini belum memiliki postingan publik.',
+                                );
+                              }
+                              return Column(
+                                children: <Widget>[
+                                  ...feed.items.map(
+                                    (Post p) => FeedPostItem(post: p),
+                                  ),
+                                  if (feed.isLoadingMore)
+                                    const Padding(
+                                      padding: AppSpacing.itemBottom,
+                                      child: PostCardSkeleton(),
+                                    ),
+                                ],
+                              );
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
                   );
                 },
               ),

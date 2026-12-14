@@ -100,6 +100,8 @@ abstract class PostRepository {
     String? cursor,
   });
 
+  Future<FeedPage> getUserPostsPage(String userId, {String? cursor});
+
   Future<List<Post>> searchPosts(
     String query, {
     required String viewerId,

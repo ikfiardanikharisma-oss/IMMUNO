@@ -181,6 +181,8 @@ class ApiFriendRepository implements FriendRepository {
   User _mapUser(Map<String, dynamic> json) {
     final List<dynamic> rawConditions =
         json['conditions'] as List<dynamic>? ?? const <dynamic>[];
+    final List<dynamic> rawRooms =
+        json['rooms'] as List<dynamic>? ?? const <dynamic>[];
     return User(
       id: (json['id'] ?? '').toString(),
       email: '',
@@ -192,6 +194,9 @@ class ApiFriendRepository implements FriendRepository {
       showCondition: json['showCondition'] as bool? ?? false,
       showCity: json['showCity'] as bool? ?? false,
       isPrivate: json['isPrivate'] as bool? ?? false,
+      postCount: (json['postCount'] as num?)?.toInt() ?? 0,
+      friendCount: (json['friendCount'] as num?)?.toInt() ?? 0,
+      joinedRoomIds: rawRooms.map((dynamic r) => r.toString()).toList(),
     );
   }
 

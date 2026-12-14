@@ -287,6 +287,29 @@ class ApiPostRepository implements PostRepository {
   }
 
   @override
+  Future<FeedPage> getUserPostsPage(String userId, {String? cursor}) async {
+    final Map<String, dynamic> body = await _apiClient.get(
+      '/users/$userId/posts',
+      queryParameters: <String, dynamic>{
+        if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+      },
+    );
+    final Map<String, dynamic> data = _asMap(body['data']);
+    final List<dynamic> rawPosts =
+        data['posts'] as List<dynamic>? ?? const <dynamic>[];
+    final String? nextCursor = data['nextCursor'] as String?;
+
+    return FeedPage(
+      items: rawPosts
+          .whereType<Map<String, dynamic>>()
+          .map(_mapPost)
+          .toList(growable: false),
+      hasMore: nextCursor != null && nextCursor.isNotEmpty,
+      nextCursor: nextCursor,
+    );
+  }
+
+  @override
   Future<FeedPage> searchPostsPage(
     String query, {
     required String viewerId,

@@ -355,6 +355,15 @@ class MockPostRepository implements PostRepository {
   }
 
   @override
+  Future<FeedPage> getUserPostsPage(String userId, {String? cursor}) async {
+    await simulateMockNetwork();
+    final List<Post> items = _posts
+        .where((Post p) => p.authorId == userId && !p.isAnonymous)
+        .toList(growable: false);
+    return FeedPage(items: items, hasMore: false);
+  }
+
+  @override
   Future<FeedPage> searchPostsPage(
     String query, {
     required String viewerId,
