@@ -1,9 +1,12 @@
 export 'api_auth_repository.dart';
+export 'api_comment_repository.dart';
 export 'api_post_repository.dart';
 export 'api_room_repository.dart';
 export 'auth_repository.dart';
 export 'chat_repository.dart';
+export 'comment_repository.dart';
 export 'friend_repository.dart';
+export 'mock_comment_repository.dart';
 export 'mock_post_repository.dart';
 export 'notification_repository.dart';
 export 'post_repository.dart';

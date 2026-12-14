@@ -58,6 +58,16 @@ final Provider<PostRepository> postRepositoryProvider = Provider<PostRepository>
   },
 );
 
+final Provider<CommentRepository> commentRepositoryProvider =
+    Provider<CommentRepository>((Ref ref) {
+  if (ref.watch(useMockApiProvider)) {
+    return MockCommentRepository();
+  }
+  return ApiCommentRepository(
+    apiClient: ref.read(apiClientProvider),
+  );
+});
+
 final Provider<FriendRepository> friendRepositoryProvider =
     Provider<FriendRepository>((Ref ref) => MockFriendRepository());
 

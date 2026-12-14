@@ -15,6 +15,9 @@ class Comment {
     required this.createdAt,
     this.likeCount = 0,
     this.isLiked = false,
+    this.isAnonymous = false,
+    this.isOwnComment = false,
+    this.authorAvatarUrl,
   });
 
   final String id;
@@ -26,6 +29,9 @@ class Comment {
   final DateTime createdAt;
   final int likeCount;
   final bool isLiked;
+  final bool isAnonymous;
+  final bool isOwnComment;
+  final String? authorAvatarUrl;
 
   Comment copyWith({
     String? id,
@@ -37,6 +43,9 @@ class Comment {
     DateTime? createdAt,
     int? likeCount,
     bool? isLiked,
+    bool? isAnonymous,
+    bool? isOwnComment,
+    String? authorAvatarUrl,
   }) {
     return Comment(
       id: id ?? this.id,
@@ -48,6 +57,9 @@ class Comment {
       createdAt: createdAt ?? this.createdAt,
       likeCount: likeCount ?? this.likeCount,
       isLiked: isLiked ?? this.isLiked,
+      isAnonymous: isAnonymous ?? this.isAnonymous,
+      isOwnComment: isOwnComment ?? this.isOwnComment,
+      authorAvatarUrl: authorAvatarUrl ?? this.authorAvatarUrl,
     );
   }
 }
