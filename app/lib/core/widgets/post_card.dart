@@ -6,9 +6,7 @@ import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'app_avatar.dart';
-import 'app_tag.dart';
 import 'media_widgets.dart';
-import 'reaction_button.dart';
 
 /// Kartu postingan Immuno sesuai Bagian 6 `DESIGN.md` & aturan D-01..D-04.
 class PostCard extends StatelessWidget {
