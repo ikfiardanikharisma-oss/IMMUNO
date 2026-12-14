@@ -131,7 +131,9 @@ class PostCard extends StatelessWidget {
                       onPressed: onBookmarkTap,
                       tooltip: isBookmarked ? 'Hapus tersimpan' : 'Simpan',
                       icon: Icon(
-                        LucideIcons.bookmark,
+                        isBookmarked
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
                         size: 20,
                         color: isBookmarked
                             ? AppColors.primary
