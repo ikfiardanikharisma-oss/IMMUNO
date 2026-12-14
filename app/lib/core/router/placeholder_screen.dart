@@ -5,7 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/widgets.dart';
 
-/// Layar sementara untuk rute yang akan dibangun pada checkpoint berikutnya.
+/// Layar sementara untuk fitur yang hadir pada tahap pengembangan berikutnya.
 class PlaceholderScreen extends StatelessWidget {
   const PlaceholderScreen({
     super.key,
@@ -25,15 +25,7 @@ class PlaceholderScreen extends StatelessWidget {
         child: Column(
           children: <Widget>[
             if (isShellTab)
-              AppMainHeader(
-                title: title,
-                showLogo: title == 'Immuno',
-                onSearchTap: () => context.push('/cari'),
-                onMessagesTap: () => context.push('/pesan'),
-                onNotificationsTap: () => context.push('/notifikasi'),
-                unreadMessages: 2,
-                unreadNotifications: 3,
-              )
+              AppMainHeader(title: title)
             else
               AppSubHeader(
                 title: title,
@@ -49,16 +41,12 @@ class PlaceholderScreen extends StatelessWidget {
               child: ListView(
                 padding: AppSpacing.screenPadding,
                 children: <Widget>[
+                  const SizedBox(height: AppSpacing.xxl),
                   EmptyState(
-                    icon: LucideIcons.sparkles,
+                    icon: LucideIcons.clock,
                     title: title,
-                    message: description,
-                    actionLabel: title == 'Profil'
-                        ? 'Buka Tersimpan'
-                        : 'Buka Gallery Komponen',
-                    onAction: () => context.push(
-                      title == 'Profil' ? '/tersimpan' : '/gallery',
-                    ),
+                    message:
+                        'Fitur ini hadir pada tahap pengembangan berikutnya.',
                   ),
                 ],
               ),
