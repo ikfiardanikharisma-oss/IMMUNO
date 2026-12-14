@@ -92,3 +92,18 @@ Semua endpoint di bawah wajib Bearer token (`requireAuth`).
   - Mencari isi postingan dan hashtag (`#tag`). `q` minimal 2 karakter (`400` bila terlalu pendek).
   - Menegakkan D-01 (`author: null` untuk anonim) dan D-02 (menyembunyikan akun privat non-teman dan blokir dua arah).
   - Respons `200`: `{ "success": true, "data": { "posts": [...], "nextCursor": "..." }, "message": "Hasil pencarian termuat." }`
+
+
+## Bookmark & Pencarian (Tahap 5)
+Semua endpoint di bawah wajib Bearer token (`requireAuth`).
+
+- `PUT /posts/:id/bookmark` & `DELETE /posts/:id/bookmark`
+  - Idempoten. Menegakkan `canViewPost` (`404` bila postingan tidak ditemukan, terhapus, diblokir, atau akun privat non-teman).
+  - Respons `200`: `{ "success": true, "data": { "postId": "...", "isBookmarked": true|false }, "message": "..." }`
+- `GET /bookmarks?cursor=`
+  - Daftar postingan tersimpan milik user login, paginasi cursor (`FEED_PAGE_SIZE = 10`), format item sama dengan `GET /posts` (termasuk `isBookmarked: true` dan `author: null` untuk anonim).
+  - Respons `200`: `{ "success": true, "data": { "posts": [...], "nextCursor": "..." }, "message": "Daftar postingan tersimpan termuat." }`
+- `GET /search?q=&cursor=`
+  - Mencari isi postingan dan hashtag (`#tag`). `q` minimal 2 karakter (`400` bila terlalu pendek).
+  - Menegakkan D-01 (`author: null` untuk anonim) dan D-02 (menyembunyikan akun privat non-teman dan blokir dua arah).
+  - Respons `200`: `{ "success": true, "data": { "posts": [...], "nextCursor": "..." }, "message": "Hasil pencarian termuat." }`
