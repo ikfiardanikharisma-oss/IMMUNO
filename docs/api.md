@@ -107,3 +107,22 @@ Semua endpoint di bawah wajib Bearer token (`requireAuth`).
   - Mencari isi postingan dan hashtag (`#tag`). `q` minimal 2 karakter (`400` bila terlalu pendek).
   - Menegakkan D-01 (`author: null` untuk anonim) dan D-02 (menyembunyikan akun privat non-teman dan blokir dua arah).
   - Respons `200`: `{ "success": true, "data": { "posts": [...], "nextCursor": "..." }, "message": "Hasil pencarian termuat." }`
+
+
+## Teman, Profil Pengguna Lain, & Blokir (Tahap 7)
+Semua endpoint di bawah wajib Bearer token (`requireAuth`). Email pengguna tidak pernah dikirim ke pengguna lain (D-01).
+
+- `GET /friends`
+  - Mengembalikan `{ friends, incomingRequests, outgoingRequests }` milik user login (pengguna yang saling blokir disembunyikan).
+- `POST /friends/requests`
+  - Body: `{ "userId": "<uuid>" }`. Menegakkan D-07 (1 baris per pasangan `pairKey`, tolak diri sendiri `400`, tolak duplikat `409`, tolak jika diblokir `404`).
+- `POST /friends/requests/:id/accept` & `POST /friends/requests/:id/reject`
+  - Hanya penerima (`addresseeId`) yang boleh menerima atau menolak (`403` jika bukan).
+- `DELETE /friends/:userId`
+  - Menghapus pertemanan atau membatalkan permintaan pertemanan dengan `userId`.
+- `GET /users/search?q=`
+  - Mencari pengguna berdasarkan `username` (minimal 2 karakter, `400` jika kurang). Tidak menampilkan pengguna yang saling blokir.
+- `GET /users/:id`
+  - Profil pengguna lain dengan `friendshipStatus` (`NONE` | `PENDING_OUT` | `PENDING_IN` | `FRIENDS`). Menghormati `isPrivate`, `showCity`, `showCondition` (D-02). Pengguna yang saling blokir mengembalikan `404`.
+- `POST /users/:id/block` & `DELETE /users/:id/block`
+  - Blokir dua arah (`POST` memutus pertemanan dan permintaan yang ada).
