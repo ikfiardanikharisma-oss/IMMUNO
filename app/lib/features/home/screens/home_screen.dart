@@ -59,14 +59,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         .toList(growable: false);
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push('/tulis'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onPrimary,
-        elevation: 0,
-        tooltip: 'Tulis cerita',
-        child: const Icon(LucideIcons.plus, size: 22),
-      ),
       body: SafeArea(
         child: Column(
           children: <Widget>[

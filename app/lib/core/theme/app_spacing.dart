@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 /// Token jarak dan padding Immuno yang konsisten dan lega.
 abstract final class AppSpacing {
-  static const double screenH = 16;
+  static const double screenH = 20;
   static const double headerBottom = 12;
   static const double gapSection = 14;
   static const double gapRow = 12;

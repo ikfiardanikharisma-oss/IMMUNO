@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/app_snackbar.dart';
@@ -90,10 +91,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   }
 
                   return ListView(
-                    padding: EdgeInsets.zero,
+                    padding: AppSpacing.screenPadding,
                     children: <Widget>[
-                      Padding(
-                        padding: AppSpacing.screenPadding,
+                      Container(
+                        padding: AppSpacing.cardPadding,
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: AppRadius.cardAll,
+                          border: Border.all(
+                            color: AppColors.borderSoft,
+                            width: 1,
+                          ),
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
@@ -114,16 +123,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                         '@${activeUser.username}',
                                         style: AppTextStyles.h2,
                                       ),
-                                      if (activeUser.city.isNotEmpty ||
-                                          activeUser
-                                              .conditions.isNotEmpty) ...<Widget>[
+                                      if (activeUser.email.isNotEmpty) ...<Widget>[
                                         const SizedBox(height: AppSpacing.xs),
                                         Text(
-                                          <String>[
-                                            if (activeUser.city.isNotEmpty)
-                                              activeUser.city,
-                                            ...activeUser.conditions,
-                                          ].join(' · '),
+                                          activeUser.email,
+                                          style: AppTextStyles.meta,
+                                        ),
+                                      ],
+                                      if (activeUser.city.isNotEmpty) ...<Widget>[
+                                        const SizedBox(height: AppSpacing.xs),
+                                        Text(
+                                          activeUser.city,
                                           style: AppTextStyles.meta,
                                         ),
                                       ],
@@ -132,70 +142,64 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: AppSpacing.gapSection),
-                            Row(
-                              children: <Widget>[
-                                Expanded(
-                                  child: StatPair(
-                                    value:
-                                        '${myRoomsAsync.value?.length ?? activeUser.joinedRoomIds.length}',
-                                    label: 'Ruang diikuti',
-                                  ),
-                                ),
-                                Expanded(
-                                  child: StatPair(
-                                    value: '$friendCount',
-                                    label: 'Teman',
-                                  ),
-                                ),
-                              ],
+                            if (activeUser.conditions.isNotEmpty) ...<Widget>[
+                              const SizedBox(height: AppSpacing.gapSection),
+                              Wrap(
+                                spacing: AppSpacing.gapChip,
+                                runSpacing: AppSpacing.gapChip,
+                                children: activeUser.conditions
+                                    .map((String c) => AppTag(label: c))
+                                    .toList(growable: false),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.gapSection),
+                      Container(
+                        padding: AppSpacing.cardPadding,
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: AppRadius.cardAll,
+                          border: Border.all(
+                            color: AppColors.borderSoft,
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: StatPair(
+                                value:
+                                    '${myRoomsAsync.value?.length ?? activeUser.joinedRoomIds.length}',
+                                label: 'Ruang diikuti',
+                              ),
+                            ),
+                            Expanded(
+                              child: StatPair(
+                                value: '$friendCount',
+                                label: 'Teman',
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      const Divider(height: 1, color: AppColors.borderSoft),
-                      InkWell(
+                      const SizedBox(height: AppSpacing.gapSection),
+                      AppListTile(
+                        title: 'Tersimpan',
+                        leading: const Icon(
+                          LucideIcons.bookmark,
+                          size: 20,
+                          color: AppColors.textPrimary,
+                        ),
                         onTap: () => context.push('/tersimpan'),
-                        child: Padding(
-                          padding: AppSpacing.screenPadding,
-                          child: Row(
-                            children: <Widget>[
-                              const Icon(
-                                LucideIcons.bookmark,
-                                size: 20,
-                                color: AppColors.textPrimary,
-                              ),
-                              const SizedBox(width: AppSpacing.gapRow),
-                              Expanded(
-                                child: Text(
-                                  'Tersimpan',
-                                  style: AppTextStyles.body,
-                                ),
-                              ),
-                              const Icon(
-                                LucideIcons.chevronRight,
-                                size: 20,
-                                color: AppColors.textMuted,
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
-                      const Divider(height: 1, color: AppColors.borderSoft),
-                      Padding(
-                        padding: AppSpacing.screenPadding,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            onPressed: _isLoggingOut ? null : _confirmLogout,
-                            child: Text(
-                              _isLoggingOut ? 'Keluar...' : 'Keluar',
-                              style: AppTextStyles.label.copyWith(
-                                color: AppColors.danger,
-                              ),
-                            ),
-                          ),
-                        ),
+                      const SizedBox(height: AppSpacing.gapSection),
+                      DangerButton(
+                        label: 'Keluar',
+                        icon: LucideIcons.logOut,
+                        isLoading: _isLoggingOut,
+                        onPressed: _isLoggingOut ? null : _confirmLogout,
                       ),
                     ],
                   );

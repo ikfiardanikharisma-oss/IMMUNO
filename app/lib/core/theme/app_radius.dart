@@ -4,9 +4,9 @@ import 'package:flutter/widgets.dart';
 abstract final class AppRadius {
   static const double full = 999;
   static const double chip = 999;
-  static const double card = 12;
-  static const double item = 12;
-  static const double control = 10;
+  static const double card = 16;
+  static const double item = 14;
+  static const double control = 12;
   static const double switchTrack = 13;
   static const double small = 8;
   static const double grid = 10;
