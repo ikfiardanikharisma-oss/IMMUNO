@@ -46,6 +46,7 @@ export interface PostRowWithRelations {
   }[];
   tags: { tag: string }[];
   reactions: { userId: string; type: ReactionType }[];
+  bookmarks: { userId: string }[];
   _count: { comments: number };
 }
 
@@ -84,6 +85,9 @@ export const POST_INCLUDE = {
   },
   reactions: {
     select: { userId: true, type: true },
+  },
+  bookmarks: {
+    select: { userId: true },
   },
   _count: {
     select: {
@@ -181,6 +185,7 @@ export function formatPostResponse(
       SEMANGAT: semangatCount,
     },
     myReactions,
+    isBookmarked: post.bookmarks.some((b) => b.userId === viewerId),
     commentCount: post._count.comments,
     createdAt: post.createdAt,
   };
