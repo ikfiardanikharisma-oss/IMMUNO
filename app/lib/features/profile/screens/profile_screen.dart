@@ -10,6 +10,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../data/models/models.dart';
+import '../../../providers/community_provider.dart';
 import '../../../providers/session_provider.dart';
 
 /// Layar Profil Saya (/profil) dengan informasi akun dan tombol Keluar.
@@ -48,6 +49,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final AsyncValue<User?> sessionAsync = ref.watch(sessionProvider);
+    final AsyncValue<List<Room>> myRoomsAsync = ref.watch(
+      communityScopeRoomsProvider('mine'),
+    );
     final User? user = sessionAsync.value;
 
     return Scaffold(
@@ -157,27 +161,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             width: 1,
                           ),
                         ),
-                        child: Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: StatPair(
-                                value: '${activeUser.joinedRoomIds.length}',
-                                label: 'Ruang diikuti',
-                              ),
-                            ),
-                            Expanded(
-                              child: StatPair(
-                                value: '${activeUser.postCount}',
-                                label: 'Cerita',
-                              ),
-                            ),
-                            Expanded(
-                              child: StatPair(
-                                value: '${activeUser.friendCount}',
-                                label: 'Teman',
-                              ),
-                            ),
-                          ],
+                        child: StatPair(
+                          value:
+                              '${myRoomsAsync.value?.length ?? activeUser.joinedRoomIds.length}',
+                          label: 'Ruang diikuti',
                         ),
                       ),
                       const SizedBox(height: AppSpacing.gapSection),

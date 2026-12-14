@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -80,11 +81,12 @@ GoRouter buildAppRouter({
             return null;
           },
   routes: <RouteBase>[
-    GoRoute(
-      path: '/gallery',
-      builder: (BuildContext context, GoRouterState state) =>
-          const GalleryScreen(),
-    ),
+    if (kDebugMode)
+      GoRoute(
+        path: '/gallery',
+        builder: (BuildContext context, GoRouterState state) =>
+            const GalleryScreen(),
+      ),
     GoRoute(
       path: '/splash',
       builder: (BuildContext context, GoRouterState state) =>
