@@ -30,9 +30,9 @@ abstract final class AppTextStyles {
   );
 
   static final TextStyle h1 = _base(
-    size: 20,
+    size: 24,
     weight: FontWeight.w700,
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
   );
 
   static final TextStyle h2 = _base(
@@ -62,7 +62,7 @@ abstract final class AppTextStyles {
   );
 
   static final TextStyle titleItem = _base(
-    size: 14,
+    size: 15,
     weight: FontWeight.w600,
     letterSpacing: -0.1,
   );
