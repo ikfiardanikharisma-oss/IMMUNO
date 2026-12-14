@@ -261,9 +261,12 @@ class _RoomCard extends StatelessWidget {
                   if (room.isJoined)
                     const AppTag(label: 'Tergabung')
                   else
-                    SecondaryButton(
-                      label: isJoining ? 'Memproses...' : 'Gabung',
-                      onPressed: isJoining ? null : onJoinTap,
+                    SizedBox(
+                      width: 96,
+                      child: SecondaryButton(
+                        label: isJoining ? '...' : 'Gabung',
+                        onPressed: isJoining ? null : onJoinTap,
+                      ),
                     ),
                 ],
               ),
