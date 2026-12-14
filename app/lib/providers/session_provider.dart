@@ -100,18 +100,6 @@ class BadgeCounts {
 
 final FutureProvider<BadgeCounts> badgeCountsProvider =
     FutureProvider<BadgeCounts>((Ref ref) async {
-      final List<Conversation> convs =
-          await ref.read(chatRepositoryProvider).getConversations();
-      final List<NotificationItem> notifs =
-          await ref.read(notificationRepositoryProvider).getNotifications();
-      final int msgCount = convs.fold<int>(
-        0,
-        (int sum, Conversation c) => sum + c.unreadCount,
-      );
-      final int notifCount =
-          notifs.where((NotificationItem n) => !n.isRead).length;
-      return BadgeCounts(
-        unreadMessages: msgCount,
-        unreadNotifications: notifCount,
-      );
+      // Chat dan notifikasi belum tersambung ke backend: jangan tampilkan angka.
+      return const BadgeCounts();
     });
