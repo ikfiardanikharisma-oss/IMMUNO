@@ -16,7 +16,6 @@ class SessionNotifier extends AsyncNotifier<User?> {
 
   void _resetUserScopedState() {
     ref.invalidate(feedFilterProvider);
-    ref.invalidate(feedProvider);
     ref.invalidate(roomsProvider);
     ref.invalidate(communityQueryProvider);
     ref.invalidate(communityScopeRoomsProvider);
