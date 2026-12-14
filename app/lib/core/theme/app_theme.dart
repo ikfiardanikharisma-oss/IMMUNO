@@ -35,6 +35,11 @@ ThemeData buildAppTheme() {
       thickness: 1,
       space: 1,
     ),
+    cardTheme: const CardThemeData(
+      color: AppColors.surface,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.surface,
       foregroundColor: AppColors.textPrimary,

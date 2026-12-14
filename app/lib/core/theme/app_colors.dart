@@ -10,8 +10,8 @@ abstract final class AppColors {
   static const Color primarySoft = Color(0xFFF5EEF6);
   static const Color primarySurface = Color(0xFFFAF6FB);
 
-  // Permukaan & Latar netral (editorial off-white + crisp white cards)
-  static const Color background = Color(0xFFFAFAFB);
+  // Permukaan & Latar netral (putih bersih ala Threads/X)
+  static const Color background = Color(0xFFFFFFFF);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceSubtle = Color(0xFFF4F4F6);
   static const Color inputFill = Color(0xFFFFFFFF);
