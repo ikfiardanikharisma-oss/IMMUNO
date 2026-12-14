@@ -185,6 +185,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.gapSection),
+                      AppListTile(
+                        title: 'Tersimpan',
+                        leading: const Icon(
+                          LucideIcons.bookmark,
+                          size: 20,
+                          color: AppColors.textPrimary,
+                        ),
+                        onTap: () => context.push('/tersimpan'),
+                      ),
+                      const SizedBox(height: AppSpacing.gapSection),
                       DangerButton(
                         label: 'Keluar',
                         icon: LucideIcons.logOut,
