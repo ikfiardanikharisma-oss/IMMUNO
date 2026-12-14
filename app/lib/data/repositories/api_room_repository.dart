@@ -21,12 +21,11 @@ class ApiRoomRepository implements RoomRepository {
     String? category,
     String? query,
   }) async {
-    final String normalizedScope = scope == 'mine' ? 'mine' : 'explore';
     final String trimmedQuery = (query ?? '').trim();
     final Map<String, dynamic> body = await _apiClient.get(
       '/rooms',
       queryParameters: <String, dynamic>{
-        'scope': normalizedScope,
+        if (scope == 'mine') 'scope': 'mine',
         if (category != null && category.isNotEmpty) 'category': category,
         if (trimmedQuery.isNotEmpty) 'q': trimmedQuery,
       },

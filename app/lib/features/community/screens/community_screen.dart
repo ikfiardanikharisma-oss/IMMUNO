@@ -13,6 +13,7 @@ import '../../../core/utils/app_snackbar.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../data/models/models.dart';
 import '../../../providers/community_provider.dart';
+import '../../../providers/session_provider.dart';
 
 /// Layar Komunitas (/komunitas) dengan tab Ruang saya dan Jelajahi.
 class CommunityScreen extends ConsumerStatefulWidget {
@@ -74,18 +75,31 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     final AsyncValue<List<Room>> roomsAsync = ref.watch(
       communityScopeRoomsProvider(_scope),
     );
+    final BadgeCounts badges =
+        ref.watch(badgeCountsProvider).value ?? const BadgeCounts();
     final String query = ref.watch(communityQueryProvider);
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            const AppMainHeader(title: 'Komunitas'),
+            AppMainHeader(
+              title: 'Komunitas',
+              onSearchTap: () => context.push('/cari'),
+              onNotificationsTap: () => context.push('/notifikasi'),
+              unreadNotifications: badges.unreadNotifications,
+            ),
+            AppTabs(
+              tabs: const <String>['Ruang saya', 'Jelajahi'],
+              selectedIndex: _selectedTab,
+              onChanged: (int index) => setState(() => _selectedTab = index),
+            ),
+            const SizedBox(height: AppSpacing.gapChip),
             Padding(
               padding: AppSpacing.screenHorizontal,
               child: AppTextField(
                 controller: _searchController,
-                hint: 'Cari nama atau topik Ruang...',
+                hint: 'Cari ruang atau topik',
                 prefixIcon: const Icon(
                   LucideIcons.search,
                   size: 18,
@@ -108,11 +122,6 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.gapChip),
-            AppTabs(
-              tabs: const <String>['Ruang saya', 'Jelajahi'],
-              selectedIndex: _selectedTab,
-              onChanged: (int index) => setState(() => _selectedTab = index),
-            ),
             Expanded(
               child: roomsAsync.when(
                 loading: () => ListView.builder(
