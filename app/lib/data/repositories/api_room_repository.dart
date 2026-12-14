@@ -11,10 +11,25 @@ class ApiRoomRepository implements RoomRepository {
   final ApiClient _apiClient;
 
   @override
-  Future<List<Room>> getRooms() async {
+  Future<List<Room>> getRooms() {
+    return getRoomsByScope(scope: 'explore');
+  }
+
+  @override
+  Future<List<Room>> getRoomsByScope({
+    required String scope,
+    String? category,
+    String? query,
+  }) async {
+    final String normalizedScope = scope == 'mine' ? 'mine' : 'explore';
+    final String trimmedQuery = (query ?? '').trim();
     final Map<String, dynamic> body = await _apiClient.get(
       '/rooms',
-      queryParameters: const <String, dynamic>{'scope': 'explore'},
+      queryParameters: <String, dynamic>{
+        'scope': normalizedScope,
+        if (category != null && category.isNotEmpty) 'category': category,
+        if (trimmedQuery.isNotEmpty) 'q': trimmedQuery,
+      },
     );
     final Map<String, dynamic> data = _asMap(body['data']);
     final List<dynamic> rawRooms =
@@ -52,13 +67,28 @@ class ApiRoomRepository implements RoomRepository {
   }
 
   @override
-  Future<Room?> getRoomById(String roomId) {
-    throw const AppException('Detail Ruang API belum dihubungkan.');
+  Future<Room?> getRoomById(String roomId) async {
+    final List<Room> rooms = await getRoomsByScope(scope: 'explore');
+    for (final Room r in rooms) {
+      if (r.id == roomId) return r;
+    }
+    return null;
   }
 
   @override
-  Future<Room> toggleJoin(String roomId) {
-    throw const AppException('Toggle gabung Ruang API belum dihubungkan.');
+  Future<Room> toggleJoin(String roomId) async {
+    final Room? current = await getRoomById(roomId);
+    if (current == null) {
+      throw const ApiException('Ruang tidak ditemukan.', statusCode: 404);
+    }
+    if (current.isJoined) {
+      throw const AppException('Keluar dari Ruang segera hadir.');
+    }
+    await joinMany(<String>[roomId]);
+    return current.copyWith(
+      isJoined: true,
+      memberCount: current.memberCount + 1,
+    );
   }
 
   @override

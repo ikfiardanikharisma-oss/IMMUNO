@@ -15,11 +15,15 @@ class FeedPostItem extends ConsumerWidget {
     required this.post,
     this.enableOpenDetail = true,
     this.trailing,
+    this.onHugTap,
+    this.onSpiritTap,
   });
 
   final Post post;
   final bool enableOpenDetail;
   final Widget? trailing;
+  final Future<void> Function()? onHugTap;
+  final Future<void> Function()? onSpiritTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,9 +58,13 @@ class FeedPostItem extends ConsumerWidget {
           : null,
       onHugTap: () async {
         try {
-          await ref
-              .read(feedProvider.notifier)
-              .toggleHug(post.id, currentPost: post);
+          if (onHugTap != null) {
+            await onHugTap!();
+          } else {
+            await ref
+                .read(feedProvider.notifier)
+                .toggleHug(post.id, currentPost: post);
+          }
         } catch (error) {
           if (!context.mounted) return;
           showAppSnackBar(context, error.toString());
@@ -64,9 +72,13 @@ class FeedPostItem extends ConsumerWidget {
       },
       onSpiritTap: () async {
         try {
-          await ref
-              .read(feedProvider.notifier)
-              .toggleSpirit(post.id, currentPost: post);
+          if (onSpiritTap != null) {
+            await onSpiritTap!();
+          } else {
+            await ref
+                .read(feedProvider.notifier)
+                .toggleSpirit(post.id, currentPost: post);
+          }
         } catch (error) {
           if (!context.mounted) return;
           showAppSnackBar(context, error.toString());

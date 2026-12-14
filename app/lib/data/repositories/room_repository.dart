@@ -3,6 +3,11 @@ import '../models/models.dart';
 
 abstract class RoomRepository {
   Future<List<Room>> getRooms();
+  Future<List<Room>> getRoomsByScope({
+    required String scope,
+    String? category,
+    String? query,
+  });
   Future<Room?> getRoomById(String roomId);
   Future<Room> toggleJoin(String roomId);
   Future<void> joinMany(List<String> roomIds);
@@ -22,6 +27,31 @@ class MockRoomRepository implements RoomRepository {
     await simulateMockNetwork();
     if (MockSimulationConfig.forceEmpty) return const <Room>[];
     return List<Room>.unmodifiable(_rooms);
+  }
+
+  @override
+  Future<List<Room>> getRoomsByScope({
+    required String scope,
+    String? category,
+    String? query,
+  }) async {
+    await simulateMockNetwork();
+    if (MockSimulationConfig.forceEmpty) return const <Room>[];
+    final String q = (query ?? '').trim().toLowerCase();
+    return _rooms.where((Room r) {
+      if (scope == 'mine' && !r.isJoined) return false;
+      if (category != null &&
+          category.isNotEmpty &&
+          r.category.name != category) {
+        return false;
+      }
+      if (q.isNotEmpty) {
+        final bool matchName = r.name.toLowerCase().contains(q);
+        final bool matchDesc = r.description.toLowerCase().contains(q);
+        if (!matchName && !matchDesc) return false;
+      }
+      return true;
+    }).toList(growable: false);
   }
 
   @override
