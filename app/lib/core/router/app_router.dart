@@ -11,6 +11,8 @@ import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/splash_screen.dart';
 import '../../features/community/screens/community_screen.dart';
 import '../../features/community/screens/room_detail_screen.dart';
+import '../../features/friends/screens/friends_screen.dart';
+import '../../features/friends/screens/user_profile_screen.dart';
 import '../../features/gallery/screens/gallery_screen.dart';
 import '../../features/home/screens/compose_post_screen.dart';
 import '../../features/home/screens/home_screen.dart';
@@ -142,12 +144,7 @@ GoRouter buildAppRouter({
             GoRoute(
               path: '/teman',
               builder: (BuildContext context, GoRouterState state) =>
-                  const PlaceholderScreen(
-                    title: 'Teman',
-                    description:
-                        'Rekomendasi, Teman saya, dan Permintaan akan dibangun pada Checkpoint 5.',
-                    isShellTab: true,
-                  ),
+                  const FriendsScreen(),
             ),
           ],
         ),
@@ -229,12 +226,9 @@ GoRouter buildAppRouter({
     GoRoute(
       path: '/pengguna/:id',
       parentNavigatorKey: rootKey,
-      builder: (BuildContext context, GoRouterState state) =>
-          PlaceholderScreen(
-            title: 'Profil Anggota',
-            description:
-                'Profil orang lain (${state.pathParameters['id']}) akan dibangun pada Checkpoint 5.',
-          ),
+      builder: (BuildContext context, GoRouterState state) => UserProfileScreen(
+        userId: state.pathParameters['id'] ?? '',
+      ),
     ),
     GoRoute(
       path: '/profil/edit',

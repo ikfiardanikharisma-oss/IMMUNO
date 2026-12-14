@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/models.dart';
 import 'community_provider.dart';
+import 'friends_provider.dart';
 import 'post_detail_provider.dart';
 import 'posts_provider.dart';
 import 'repository_providers.dart';
@@ -26,6 +27,8 @@ class SessionNotifier extends AsyncNotifier<User?> {
     ref.invalidate(savedPostsProvider);
     ref.invalidate(badgeCountsProvider);
     ref.invalidate(friendIdsProvider);
+    ref.invalidate(friendsProvider);
+    ref.invalidate(userProfileProvider);
   }
 
   Future<void> login(String identifier, String password) async {
