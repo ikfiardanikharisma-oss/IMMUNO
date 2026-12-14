@@ -36,27 +36,33 @@ class AppBottomNav extends StatelessWidget {
       child: Row(
         children: <Widget>[
           _NavItem(
-            icon: LucideIcons.house,
+            icon: currentIndex == 0
+                ? Icons.home_rounded
+                : Icons.home_outlined,
             label: 'Beranda',
             active: currentIndex == 0,
             onTap: () => onTabSelected(0),
           ),
           _NavItem(
-            icon: LucideIcons.users,
+            icon: currentIndex == 1
+                ? Icons.groups_rounded
+                : Icons.groups_outlined,
             label: 'Komunitas',
             active: currentIndex == 1,
             onTap: () => onTabSelected(1),
           ),
-          // Ruang untuk FAB tengah 52 dp
-          const Expanded(child: SizedBox(height: 48)),
           _NavItem(
-            icon: LucideIcons.heart,
+            icon: currentIndex == 2
+                ? Icons.favorite_rounded
+                : Icons.favorite_border_rounded,
             label: 'Teman',
             active: currentIndex == 2,
             onTap: () => onTabSelected(2),
           ),
           _NavItem(
-            icon: LucideIcons.user,
+            icon: currentIndex == 3
+                ? Icons.person_rounded
+                : Icons.person_outline_rounded,
             label: 'Profil',
             active: currentIndex == 3,
             onTap: () => onTabSelected(3),
