@@ -31,13 +31,32 @@ class PostDetailScreen extends ConsumerStatefulWidget {
 class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   final TextEditingController _commentController = TextEditingController();
   final FocusNode _commentFocus = FocusNode();
+  final ScrollController _scrollController = ScrollController();
+  CommentKind _selectedKind = CommentKind.saran;
   bool _isSending = false;
 
   @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _commentController.dispose();
     _commentFocus.dispose();
     super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    if (_scrollController.position.extentAfter < 200) {
+      ref.read(postCommentsProvider(widget.postId).notifier).loadMore().catchError((
+        Object _,
+      ) {});
+    }
   }
 
   Future<void> _sendComment(Post post) async {
@@ -58,7 +77,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     try {
       final CommentKind kind = post.kind == PostKind.didengar
           ? CommentKind.dukungan
-          : CommentKind.saran;
+          : _selectedKind;
       await ref
           .read(postCommentsProvider(widget.postId).notifier)
           .addComment(kind: kind, content: text);
@@ -79,13 +98,28 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     }
   }
 
-  void _replyTo(String username) {
-    final String prefix = '@$username ';
+  void _replyTo(Comment comment) {
+    if (comment.isAnonymous) {
+      _commentFocus.requestFocus();
+      return;
+    }
+    final String prefix = '@${comment.authorUsername} ';
     _commentController.text = prefix;
     _commentController.selection = TextSelection.fromPosition(
       TextPosition(offset: prefix.length),
     );
     _commentFocus.requestFocus();
+  }
+
+  Future<void> _toggleCommentLike(String commentId) async {
+    try {
+      await ref
+          .read(postCommentsProvider(widget.postId).notifier)
+          .toggleLike(commentId);
+    } catch (error) {
+      if (!mounted) return;
+      showAppSnackBar(context, error.toString());
+    }
   }
 
   Future<void> _deleteOwnPost(Post post) async {
@@ -134,7 +168,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     final AsyncValue<Post?> postAsync = ref.watch(
       postDetailProvider(widget.postId),
     );
-    final AsyncValue<List<Comment>> commentsAsync = ref.watch(
+    final AsyncValue<CommentsState> commentsAsync = ref.watch(
       postCommentsProvider(widget.postId),
     );
     final String currentUserId =
@@ -185,15 +219,18 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
 
                   final bool isDidengar = post.kind == PostKind.didengar;
                   final List<Comment> comments =
-                      commentsAsync.value ?? const <Comment>[];
-                  final String sectionTitle = isDidengar
-                      ? 'Dukungan (${comments.length})'
-                      : 'Saran (${comments.length})';
+                      commentsAsync.value?.items ?? const <Comment>[];
+                  final int count = post.commentCount > comments.length
+                      ? post.commentCount
+                      : comments.length;
+                  final String sectionTitle =
+                      isDidengar ? 'Dukungan ($count)' : 'Saran ($count)';
 
                   return Column(
                     children: <Widget>[
                       Expanded(
                         child: ListView(
+                          controller: _scrollController,
                           padding: AppSpacing.screenPadding,
                           children: <Widget>[
                             FeedPostItem(
@@ -252,7 +289,8 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                     )
                                     .refresh(),
                               ),
-                              data: (List<Comment> list) {
+                              data: (CommentsState commentsState) {
+                                final List<Comment> list = commentsState.items;
                                 if (list.isEmpty) {
                                   return EmptyState(
                                     title: isDidengar
@@ -264,27 +302,39 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                   );
                                 }
                                 return Column(
-                                  children: list.map((Comment comment) {
-                                    return Padding(
-                                      padding: AppSpacing.itemBottom,
-                                      child: CommentItemCard(
-                                        comment: comment,
-                                        isOwnComment:
-                                            comment.authorId == currentUserId,
-                                        onLikeTap: () => ref
+                                  children: <Widget>[
+                                    ...list.map((Comment comment) {
+                                      return Padding(
+                                        padding: AppSpacing.itemBottom,
+                                        child: CommentItemCard(
+                                          comment: comment,
+                                          isOwnComment: comment.isOwnComment ||
+                                              comment.authorId == currentUserId,
+                                          onLikeTap: () =>
+                                              _toggleCommentLike(comment.id),
+                                          onReplyTap: () => _replyTo(comment),
+                                          onDeleteTap: () =>
+                                              _deleteComment(comment),
+                                        ),
+                                      );
+                                    }),
+                                    if (commentsState.isLoadingMore)
+                                      const Padding(
+                                        padding: AppSpacing.itemBottom,
+                                        child: ListTileSkeleton(),
+                                      )
+                                    else if (commentsState.hasMore)
+                                      SecondaryButton(
+                                        label: 'Muat komentar lainnya',
+                                        onPressed: () => ref
                                             .read(
                                               postCommentsProvider(
                                                 widget.postId,
                                               ).notifier,
                                             )
-                                            .toggleLike(comment.id),
-                                        onReplyTap: () =>
-                                            _replyTo(comment.authorUsername),
-                                        onDeleteTap: () =>
-                                            _deleteComment(comment),
+                                            .loadMore(),
                                       ),
-                                    );
-                                  }).toList(growable: false),
+                                  ],
                                 );
                               },
                             ),
@@ -294,9 +344,13 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                       CommentInputBar(
                         controller: _commentController,
                         focusNode: _commentFocus,
-                        hint: isDidengar
+                        hint: isDidengar || _selectedKind == CommentKind.dukungan
                             ? 'Kirim dukungan...'
                             : 'Tulis saran...',
+                        showKindSelector: !isDidengar,
+                        selectedKind: _selectedKind,
+                        onKindChanged: (CommentKind kind) =>
+                            setState(() => _selectedKind = kind),
                         isSending: _isSending,
                         onSend: () => _sendComment(post),
                       ),

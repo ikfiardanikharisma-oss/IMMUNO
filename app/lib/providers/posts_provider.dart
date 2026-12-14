@@ -193,6 +193,24 @@ class FeedNotifier extends AsyncNotifier<FeedState> {
     );
   }
 
+  void adjustCommentCount(String postId, int delta) {
+    final FeedState? current = state.value;
+    if (current == null) return;
+    state = AsyncData<FeedState>(
+      current.copyWith(
+        items: current.items
+            .map(
+              (Post p) => p.id == postId
+                  ? p.copyWith(
+                      commentCount: (p.commentCount + delta).clamp(0, 99999),
+                    )
+                  : p,
+            )
+            .toList(growable: false),
+      ),
+    );
+  }
+
   Future<void> toggleHug(String postId, {Post? currentPost}) async {
     final FeedState? current = state.value;
     final Post? optimisticSource = current?.items

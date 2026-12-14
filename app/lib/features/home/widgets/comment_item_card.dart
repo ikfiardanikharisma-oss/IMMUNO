@@ -28,6 +28,10 @@ class CommentItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String displayName = comment.isAnonymous
+        ? (isOwnComment ? 'Anonim (Komentarmu)' : 'Anonim')
+        : '@${comment.authorUsername}';
+
     return Container(
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
@@ -40,14 +44,19 @@ class CommentItemCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              AppAvatar(name: comment.authorUsername, size: 32),
+              AppAvatar(
+                name: comment.authorUsername,
+                imageUrl: comment.authorAvatarUrl,
+                size: 32,
+                isAnonymous: comment.isAnonymous,
+              ),
               const SizedBox(width: AppSpacing.gapChip),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      '@${comment.authorUsername}',
+                      displayName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.titleItem,
