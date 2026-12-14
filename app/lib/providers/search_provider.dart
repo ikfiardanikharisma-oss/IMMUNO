@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants/app_constants.dart';
 import '../data/mock/mock_data.dart';
 import '../data/models/models.dart';
+import '../data/repositories/post_repository.dart';
 import 'posts_provider.dart';
 import 'repository_providers.dart';
 import 'session_provider.dart';
@@ -14,6 +15,9 @@ class SearchState {
     this.isLoading = false,
     this.error,
     this.posts = const <Post>[],
+    this.hasMorePosts = false,
+    this.nextCursor,
+    this.isLoadingMore = false,
     this.rooms = const <Room>[],
     this.users = const <User>[],
     this.recentSearches = const <String>[],
@@ -24,6 +28,9 @@ class SearchState {
   final bool isLoading;
   final String? error;
   final List<Post> posts;
+  final bool hasMorePosts;
+  final String? nextCursor;
+  final bool isLoadingMore;
   final List<Room> rooms;
   final List<User> users;
   final List<String> recentSearches;
@@ -35,6 +42,10 @@ class SearchState {
     String? error,
     bool clearError = false,
     List<Post>? posts,
+    bool? hasMorePosts,
+    String? nextCursor,
+    bool clearNextCursor = false,
+    bool? isLoadingMore,
     List<Room>? rooms,
     List<User>? users,
     List<String>? recentSearches,
@@ -45,6 +56,9 @@ class SearchState {
       isLoading: isLoading ?? this.isLoading,
       error: clearError ? null : (error ?? this.error),
       posts: posts ?? this.posts,
+      hasMorePosts: hasMorePosts ?? this.hasMorePosts,
+      nextCursor: clearNextCursor ? null : (nextCursor ?? this.nextCursor),
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       rooms: rooms ?? this.rooms,
       users: users ?? this.users,
       recentSearches: recentSearches ?? this.recentSearches,
@@ -79,13 +93,33 @@ class SearchNotifier extends Notifier<SearchState> {
         isLoading: false,
         clearError: true,
         posts: const <Post>[],
+        hasMorePosts: false,
+        clearNextCursor: true,
+        isLoadingMore: false,
         rooms: const <Room>[],
         users: const <User>[],
       );
       return;
     }
 
-    state = state.copyWith(query: query, isLoading: true, clearError: true);
+    if (query.length < 2) {
+      state = state.copyWith(
+        query: query,
+        isLoading: false,
+        error: 'Kata kunci pencarian minimal 2 karakter.',
+        posts: const <Post>[],
+        hasMorePosts: false,
+        clearNextCursor: true,
+      );
+      return;
+    }
+
+    state = state.copyWith(
+      query: query,
+      isLoading: true,
+      clearError: true,
+      clearNextCursor: true,
+    );
 
     if (saveHistory) {
       await _addHistory(query);
@@ -94,9 +128,9 @@ class SearchNotifier extends Notifier<SearchState> {
     try {
       final String viewerId = ref.read(sessionProvider).value?.id ?? 'u_kupu';
       final List<String> friendIds = await ref.read(friendIdsProvider.future);
-      final List<Post> postResults = await ref
+      final FeedPage postPage = await ref
           .read(postRepositoryProvider)
-          .searchPosts(query, viewerId: viewerId, friendIds: friendIds);
+          .searchPostsPage(query, viewerId: viewerId, friendIds: friendIds);
       final List<Room> roomResults =
           await ref.read(roomRepositoryProvider).searchRooms(query);
       final List<User> userResults =
@@ -105,13 +139,44 @@ class SearchNotifier extends Notifier<SearchState> {
       if (state.query != query) return;
       state = state.copyWith(
         isLoading: false,
-        posts: postResults,
+        posts: postPage.items,
+        hasMorePosts: postPage.hasMore,
+        nextCursor: postPage.nextCursor,
         rooms: roomResults,
         users: userResults,
       );
     } catch (error) {
       if (state.query != query) return;
       state = state.copyWith(isLoading: false, error: error.toString());
+    }
+  }
+
+  Future<void> loadMorePosts() async {
+    if (state.isLoadingMore ||
+        !state.hasMorePosts ||
+        state.query.trim().length < 2) {
+      return;
+    }
+    state = state.copyWith(isLoadingMore: true);
+    try {
+      final String viewerId = ref.read(sessionProvider).value?.id ?? 'u_kupu';
+      final List<String> friendIds = await ref.read(friendIdsProvider.future);
+      final FeedPage next = await ref
+          .read(postRepositoryProvider)
+          .searchPostsPage(
+            state.query,
+            viewerId: viewerId,
+            friendIds: friendIds,
+            cursor: state.nextCursor,
+          );
+      state = state.copyWith(
+        posts: <Post>[...state.posts, ...next.items],
+        hasMorePosts: next.hasMore,
+        nextCursor: next.nextCursor,
+        isLoadingMore: false,
+      );
+    } catch (_) {
+      state = state.copyWith(isLoadingMore: false);
     }
   }
 

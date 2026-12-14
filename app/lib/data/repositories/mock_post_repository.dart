@@ -152,6 +152,19 @@ class MockPostRepository implements PostRepository {
   }
 
   @override
+  Future<FeedPage> getSavedPostsPage({
+    required String viewerId,
+    required List<String> friendIds,
+    String? cursor,
+  }) async {
+    final List<Post> items = await getSavedPosts(
+      viewerId: viewerId,
+      friendIds: friendIds,
+    );
+    return FeedPage(items: items, hasMore: false);
+  }
+
+  @override
   Future<List<Post>> getSavedPosts({
     required String viewerId,
     required List<String> friendIds,
@@ -254,7 +267,12 @@ class MockPostRepository implements PostRepository {
   }
 
   @override
-  Future<Post> toggleBookmark(String postId, {required String viewerId}) async {
+  Future<Post> toggleBookmark(
+    String postId, {
+    required String viewerId,
+    bool? isCurrentlyActive,
+    Post? basePost,
+  }) async {
     final int idx = _posts.indexWhere((Post p) => p.id == postId);
     if (idx < 0) throw const AppException('Postingan tidak ditemukan.');
     final Post current = _posts[idx];
@@ -334,6 +352,21 @@ class MockPostRepository implements PostRepository {
     );
     _comments[idx] = updated;
     return updated;
+  }
+
+  @override
+  Future<FeedPage> searchPostsPage(
+    String query, {
+    required String viewerId,
+    required List<String> friendIds,
+    String? cursor,
+  }) async {
+    final List<Post> items = await searchPosts(
+      query,
+      viewerId: viewerId,
+      friendIds: friendIds,
+    );
+    return FeedPage(items: items, hasMore: false);
   }
 
   @override

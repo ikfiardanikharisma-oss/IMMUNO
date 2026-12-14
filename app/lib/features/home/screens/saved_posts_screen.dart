@@ -21,17 +21,43 @@ class SavedPostsScreen extends ConsumerStatefulWidget {
 }
 
 class _SavedPostsScreenState extends ConsumerState<SavedPostsScreen> {
+  final ScrollController _scrollController = ScrollController();
   int _tabIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients || _tabIndex != 0) return;
+    if (_scrollController.position.extentAfter < 160) {
+      ref.read(savedPostsProvider.notifier).loadMore();
+    }
+  }
+
   Future<void> _removeSaved(Post post) async {
-    await ref.read(savedPostsProvider.notifier).removeSaved(post.id);
-    if (!mounted) return;
-    showAppSnackBar(context, 'Dihapus dari tersimpan');
+    try {
+      await ref.read(savedPostsProvider.notifier).removeSaved(post);
+      if (!mounted) return;
+      showAppSnackBar(context, 'Dihapus dari tersimpan');
+    } catch (error) {
+      if (!mounted) return;
+      showAppSnackBar(context, error.toString());
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<List<Post>> savedAsync = ref.watch(savedPostsProvider);
+    final AsyncValue<FeedState> savedAsync = ref.watch(savedPostsProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -59,7 +85,8 @@ class _SavedPostsScreenState extends ConsumerState<SavedPostsScreen> {
                   onRetry: () =>
                       ref.read(savedPostsProvider.notifier).refresh(),
                 ),
-                data: (List<Post> posts) {
+                data: (FeedState feed) {
+                  final List<Post> posts = feed.items;
                   if (posts.isEmpty) {
                     return const EmptyState(
                       icon: LucideIcons.bookmark,
@@ -96,9 +123,16 @@ class _SavedPostsScreenState extends ConsumerState<SavedPostsScreen> {
                   }
 
                   return ListView.builder(
+                    controller: _scrollController,
                     padding: AppSpacing.screenPadding,
-                    itemCount: posts.length,
+                    itemCount: posts.length + (feed.isLoadingMore ? 1 : 0),
                     itemBuilder: (BuildContext context, int index) {
+                      if (index >= posts.length) {
+                        return const Padding(
+                          padding: AppSpacing.itemBottom,
+                          child: PostCardSkeleton(),
+                        );
+                      }
                       final Post post = posts[index];
                       return Padding(
                         padding: AppSpacing.itemBottom,

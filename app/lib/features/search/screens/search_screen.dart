@@ -119,6 +119,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         _queryController.text,
                         saveHistory: false,
                       ),
+                      onLoadMore: () =>
+                          ref.read(searchProvider.notifier).loadMorePosts(),
                     ),
             ),
           ],
@@ -193,11 +195,13 @@ class _SearchResultsSection extends StatelessWidget {
     required this.state,
     required this.tabIndex,
     required this.onRetry,
+    required this.onLoadMore,
   });
 
   final SearchState state;
   final int tabIndex;
   final VoidCallback onRetry;
+  final VoidCallback onLoadMore;
 
   @override
   Widget build(BuildContext context) {
@@ -226,15 +230,29 @@ class _SearchResultsSection extends StatelessWidget {
           message: 'Coba kata kunci atau tagar yang berbeda ya.',
         );
       }
-      return ListView.builder(
-        padding: AppSpacing.screenPadding,
-        itemCount: state.posts.length,
-        itemBuilder: (BuildContext context, int index) {
-          return Padding(
-            padding: AppSpacing.itemBottom,
-            child: FeedPostItem(post: state.posts[index]),
-          );
+      return NotificationListener<ScrollNotification>(
+        onNotification: (ScrollNotification notification) {
+          if (notification.metrics.extentAfter < 160) {
+            onLoadMore();
+          }
+          return false;
         },
+        child: ListView.builder(
+          padding: AppSpacing.screenPadding,
+          itemCount: state.posts.length + (state.isLoadingMore ? 1 : 0),
+          itemBuilder: (BuildContext context, int index) {
+            if (index >= state.posts.length) {
+              return const Padding(
+                padding: AppSpacing.itemBottom,
+                child: PostCardSkeleton(),
+              );
+            }
+            return Padding(
+              padding: AppSpacing.itemBottom,
+              child: FeedPostItem(post: state.posts[index]),
+            );
+          },
+        ),
       );
     }
 

@@ -187,11 +187,42 @@ class ApiPostRepository implements PostRepository {
   }
 
   @override
+  Future<FeedPage> getSavedPostsPage({
+    required String viewerId,
+    required List<String> friendIds,
+    String? cursor,
+  }) async {
+    final Map<String, dynamic> body = await _apiClient.get(
+      '/bookmarks',
+      queryParameters: <String, dynamic>{
+        if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+      },
+    );
+    final Map<String, dynamic> data = _asMap(body['data']);
+    final List<dynamic> rawPosts =
+        data['posts'] as List<dynamic>? ?? const <dynamic>[];
+    final String? nextCursor = data['nextCursor'] as String?;
+
+    return FeedPage(
+      items: rawPosts
+          .whereType<Map<String, dynamic>>()
+          .map(_mapPost)
+          .toList(growable: false),
+      hasMore: nextCursor != null && nextCursor.isNotEmpty,
+      nextCursor: nextCursor,
+    );
+  }
+
+  @override
   Future<List<Post>> getSavedPosts({
     required String viewerId,
     required List<String> friendIds,
-  }) {
-    throw const AppException('Fitur Tersimpan API belum dihubungkan.');
+  }) async {
+    final FeedPage page = await getSavedPostsPage(
+      viewerId: viewerId,
+      friendIds: friendIds,
+    );
+    return page.items;
   }
 
   @override
@@ -203,8 +234,33 @@ class ApiPostRepository implements PostRepository {
   }
 
   @override
-  Future<Post> toggleBookmark(String postId, {required String viewerId}) {
-    throw const AppException('Bookmark API belum dihubungkan.');
+  Future<Post> toggleBookmark(
+    String postId, {
+    required String viewerId,
+    bool? isCurrentlyActive,
+    Post? basePost,
+  }) async {
+    final bool currentlyActive =
+        isCurrentlyActive ?? basePost?.isBookmarked ?? false;
+    final Map<String, dynamic> body = currentlyActive
+        ? await _apiClient.delete('/posts/$postId/bookmark')
+        : await _apiClient.put('/posts/$postId/bookmark');
+    final Map<String, dynamic> data = _asMap(body['data']);
+    final bool nextActive = data['isBookmarked'] as bool? ?? !currentlyActive;
+
+    if (basePost != null) {
+      return basePost.copyWith(isBookmarked: nextActive);
+    }
+
+    final Post? fresh = await getPostById(
+      postId,
+      viewerId: viewerId,
+      friendIds: const <String>[],
+    );
+    if (fresh == null) {
+      throw const ApiException('Postingan tidak ditemukan.', statusCode: 404);
+    }
+    return fresh;
   }
 
   @override
@@ -231,12 +287,50 @@ class ApiPostRepository implements PostRepository {
   }
 
   @override
+  Future<FeedPage> searchPostsPage(
+    String query, {
+    required String viewerId,
+    required List<String> friendIds,
+    String? cursor,
+  }) async {
+    final String q = query.trim();
+    if (q.length < 2) {
+      return const FeedPage(items: <Post>[], hasMore: false);
+    }
+    final Map<String, dynamic> body = await _apiClient.get(
+      '/search',
+      queryParameters: <String, dynamic>{
+        'q': q,
+        if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+      },
+    );
+    final Map<String, dynamic> data = _asMap(body['data']);
+    final List<dynamic> rawPosts =
+        data['posts'] as List<dynamic>? ?? const <dynamic>[];
+    final String? nextCursor = data['nextCursor'] as String?;
+
+    return FeedPage(
+      items: rawPosts
+          .whereType<Map<String, dynamic>>()
+          .map(_mapPost)
+          .toList(growable: false),
+      hasMore: nextCursor != null && nextCursor.isNotEmpty,
+      nextCursor: nextCursor,
+    );
+  }
+
+  @override
   Future<List<Post>> searchPosts(
     String query, {
     required String viewerId,
     required List<String> friendIds,
-  }) {
-    throw const AppException('Pencarian postingan API belum dihubungkan.');
+  }) async {
+    final FeedPage page = await searchPostsPage(
+      query,
+      viewerId: viewerId,
+      friendIds: friendIds,
+    );
+    return page.items;
   }
 
   @override
@@ -303,6 +397,7 @@ class ApiPostRepository implements PostRepository {
       hasHugged: myReactions.contains('PELUK'),
       spiritCount: (counts['SEMANGAT'] as num?)?.toInt() ?? 0,
       hasSpirited: myReactions.contains('SEMANGAT'),
+      isBookmarked: json['isBookmarked'] as bool? ?? false,
       commentCount: (json['commentCount'] as num?)?.toInt() ?? 0,
     );
   }

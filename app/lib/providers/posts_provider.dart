@@ -291,49 +291,101 @@ class FeedNotifier extends AsyncNotifier<FeedState> {
     }
   }
 
-  Future<void> toggleBookmark(String postId) async {
+  Future<void> toggleBookmark(String postId, {Post? currentPost}) async {
     final FeedState? current = state.value;
     final Post? optimisticSource = current?.items
-        .cast<Post?>()
-        .firstWhere((Post? p) => p?.id == postId, orElse: () => null);
+            .cast<Post?>()
+            .firstWhere((Post? p) => p?.id == postId, orElse: () => null) ??
+        currentPost;
+
     if (optimisticSource != null) {
-      _replacePostInFeed(
-        optimisticSource.copyWith(isBookmarked: !optimisticSource.isBookmarked),
+      final Post optimistic = optimisticSource.copyWith(
+        isBookmarked: !optimisticSource.isBookmarked,
       );
+      _replacePostInFeed(optimistic);
+      ref.read(postDetailProvider(postId).notifier).setOptimistic(optimistic);
     }
-    final Post synced = await ref
-        .read(postRepositoryProvider)
-        .toggleBookmark(postId, viewerId: _viewerId);
-    _replacePostInFeed(synced);
-    ref.invalidate(postDetailProvider(postId));
-    ref.invalidate(savedPostsProvider);
+
+    try {
+      final Post synced = await ref.read(postRepositoryProvider).toggleBookmark(
+            postId,
+            viewerId: _viewerId,
+            isCurrentlyActive: optimisticSource?.isBookmarked,
+            basePost: optimisticSource,
+          );
+      _replacePostInFeed(synced);
+      ref.read(postDetailProvider(postId).notifier).setOptimistic(synced);
+      ref.invalidate(savedPostsProvider);
+    } catch (_) {
+      if (optimisticSource != null) {
+        _replacePostInFeed(optimisticSource);
+        ref
+            .read(postDetailProvider(postId).notifier)
+            .setOptimistic(optimisticSource);
+      }
+      rethrow;
+    }
   }
 }
 
 final AsyncNotifierProvider<FeedNotifier, FeedState> feedProvider =
     AsyncNotifierProvider<FeedNotifier, FeedState>(FeedNotifier.new);
 
-class SavedPostsNotifier extends AsyncNotifier<List<Post>> {
+class SavedPostsNotifier extends AsyncNotifier<FeedState> {
   @override
-  Future<List<Post>> build() async {
+  Future<FeedState> build() async {
     final String viewerId = ref.watch(sessionProvider).value?.id ?? 'u_kupu';
     final List<String> friendIds = await ref.watch(friendIdsProvider.future);
-    return ref
+    final FeedPage page = await ref
         .read(postRepositoryProvider)
-        .getSavedPosts(viewerId: viewerId, friendIds: friendIds);
+        .getSavedPostsPage(viewerId: viewerId, friendIds: friendIds);
+    return FeedState(
+      items: page.items,
+      hasMore: page.hasMore,
+      nextCursor: page.nextCursor,
+    );
   }
 
   Future<void> refresh() async {
-    state = const AsyncLoading<List<Post>>();
+    state = const AsyncLoading<FeedState>();
     state = await AsyncValue.guard(() => build());
   }
 
-  Future<void> removeSaved(String postId) async {
-    await ref.read(feedProvider.notifier).toggleBookmark(postId);
+  Future<void> loadMore() async {
+    final FeedState? current = state.value;
+    if (current == null || !current.hasMore || current.isLoadingMore) return;
+    state = AsyncData<FeedState>(current.copyWith(isLoadingMore: true));
+    try {
+      final String viewerId = ref.read(sessionProvider).value?.id ?? 'u_kupu';
+      final List<String> friendIds = await ref.read(friendIdsProvider.future);
+      final FeedPage next = await ref
+          .read(postRepositoryProvider)
+          .getSavedPostsPage(
+            viewerId: viewerId,
+            friendIds: friendIds,
+            cursor: current.nextCursor,
+          );
+      state = AsyncData<FeedState>(
+        FeedState(
+          items: <Post>[...current.items, ...next.items],
+          hasMore: next.hasMore,
+          nextCursor: next.nextCursor,
+          isLoadingMore: false,
+        ),
+      );
+    } catch (_) {
+      state = AsyncData<FeedState>(current.copyWith(isLoadingMore: false));
+    }
+  }
+
+  Future<void> removeSaved(Post post) async {
+    await ref
+        .read(feedProvider.notifier)
+        .toggleBookmark(post.id, currentPost: post);
   }
 }
 
-final AsyncNotifierProvider<SavedPostsNotifier, List<Post>> savedPostsProvider =
-    AsyncNotifierProvider<SavedPostsNotifier, List<Post>>(
+final AsyncNotifierProvider<SavedPostsNotifier, FeedState> savedPostsProvider =
+    AsyncNotifierProvider<SavedPostsNotifier, FeedState>(
       SavedPostsNotifier.new,
     );

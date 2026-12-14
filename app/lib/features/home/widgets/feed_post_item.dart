@@ -86,7 +86,9 @@ class FeedPostItem extends ConsumerWidget {
       },
       onBookmarkTap: () async {
         try {
-          await ref.read(feedProvider.notifier).toggleBookmark(post.id);
+          await ref
+              .read(feedProvider.notifier)
+              .toggleBookmark(post.id, currentPost: post);
           if (!context.mounted) return;
           showAppSnackBar(
             context,

@@ -39,6 +39,12 @@ abstract class PostRepository {
     required List<String> friendIds,
   });
 
+  Future<FeedPage> getSavedPostsPage({
+    required String viewerId,
+    required List<String> friendIds,
+    String? cursor,
+  });
+
   Future<List<Post>> getSavedPosts({
     required String viewerId,
     required List<String> friendIds,
@@ -69,7 +75,12 @@ abstract class PostRepository {
     bool? isCurrentlyActive,
     Post? basePost,
   });
-  Future<Post> toggleBookmark(String postId, {required String viewerId});
+  Future<Post> toggleBookmark(
+    String postId, {
+    required String viewerId,
+    bool? isCurrentlyActive,
+    Post? basePost,
+  });
   Future<List<Comment>> getComments(String postId);
   Future<Comment> addComment({
     required String postId,
@@ -82,6 +93,13 @@ abstract class PostRepository {
     required String viewerId,
   });
   Future<Comment> toggleCommentLike(String commentId);
+  Future<FeedPage> searchPostsPage(
+    String query, {
+    required String viewerId,
+    required List<String> friendIds,
+    String? cursor,
+  });
+
   Future<List<Post>> searchPosts(
     String query, {
     required String viewerId,
