@@ -5,6 +5,7 @@ import {
   blockUser,
   getUserProfile,
   listFriends,
+  listUserPosts,
   rejectFriendRequest,
   removeFriendOrCancel,
   searchUsers,
@@ -97,6 +98,25 @@ export async function handleGetUserProfile(
       String(req.params.id),
     );
     sendSuccess(res, result, 'Profil pengguna termuat.');
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleListUserPosts(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const cursor =
+      typeof req.query.cursor === 'string' ? req.query.cursor : undefined;
+    const result = await listUserPosts(
+      req.authUser!.id,
+      String(req.params.id),
+      cursor,
+    );
+    sendSuccess(res, result, 'Daftar postingan pengguna termuat.');
   } catch (err) {
     next(err);
   }

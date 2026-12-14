@@ -126,3 +126,5 @@ Semua endpoint di bawah wajib Bearer token (`requireAuth`). Email pengguna tidak
   - Profil pengguna lain dengan `friendshipStatus` (`NONE` | `PENDING_OUT` | `PENDING_IN` | `FRIENDS`). Menghormati `isPrivate`, `showCity`, `showCondition` (D-02). Pengguna yang saling blokir mengembalikan `404`.
 - `POST /users/:id/block` & `DELETE /users/:id/block`
   - Blokir dua arah (`POST` memutus pertemanan dan permintaan yang ada).
+- `GET /users/:id` (tambahan): menyertakan `joinedAt`, `friendCount`, `postCount` (publik non-anonim), dan `rooms` (maks. 5 nama); akun privat non-teman hanya menerima info dasar.
+- `GET /users/:id/posts?cursor=`: daftar postingan publik non-anonim milik pengguna, format sama dengan `GET /posts`, menghormati privasi dan blokir.

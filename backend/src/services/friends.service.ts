@@ -1,4 +1,5 @@
 import { FriendshipStatus } from '@prisma/client';
+import { APP_CONFIG } from '../lib/config';
 import {
   BadRequestError,
   ConflictError,
@@ -6,7 +7,11 @@ import {
   NotFoundError,
 } from '../lib/errors';
 import { prisma } from '../lib/prisma';
-import { getViewerContext } from './posts.helpers';
+import {
+  formatPostResponse,
+  getViewerContext,
+  POST_INCLUDE,
+} from './posts.helpers';
 
 export type RelationStatus = 'NONE' | 'PENDING_OUT' | 'PENDING_IN' | 'FRIENDS';
 
@@ -255,11 +260,12 @@ export async function getUserProfile(viewerId: string, targetUserId: string) {
   }
 
   const pairKey = makePairKey(viewerId, targetUserId);
-  const [target, friendship] = await Promise.all([
+  const [target, friendship, friendCount] = await Promise.all([
     prisma.user.findUnique({
       where: { id: targetUserId },
       select: {
         id: true,
+        createdAt: true,
         profile: {
           select: {
             username: true,
@@ -272,6 +278,19 @@ export async function getUserProfile(viewerId: string, targetUserId: string) {
           },
         },
         conditions: { select: { condition: true } },
+        roomMemberships: {
+          take: 5,
+          select: {
+            room: { select: { name: true } },
+          },
+        },
+        _count: {
+          select: {
+            posts: {
+              where: { deletedAt: null, isAnonymous: false },
+            },
+          },
+        },
       },
     }),
     viewerId === targetUserId
@@ -280,6 +299,12 @@ export async function getUserProfile(viewerId: string, targetUserId: string) {
           where: { pairKey },
           select: { id: true, requesterId: true, status: true },
         }),
+    prisma.friendship.count({
+      where: {
+        status: FriendshipStatus.ACCEPTED,
+        OR: [{ requesterId: targetUserId }, { addresseeId: targetUserId }],
+      },
+    }),
   ]);
 
   if (!target) {
@@ -307,12 +332,78 @@ export async function getUserProfile(viewerId: string, targetUserId: string) {
   return {
     user: {
       ...formatted,
+      joinedAt: target.createdAt,
       bio: canViewDetails ? formatted.bio : '',
       city: canViewDetails ? formatted.city : '',
       conditions: canViewDetails ? formatted.conditions : ([] as string[]),
+      friendCount: canViewDetails ? friendCount : 0,
+      postCount: canViewDetails ? target._count.posts : 0,
+      rooms: canViewDetails
+        ? target.roomMemberships.map((m) => m.room.name)
+        : ([] as string[]),
       friendshipStatus,
       friendshipId: friendship?.id ?? null,
     },
+  };
+}
+
+export async function listUserPosts(
+  viewerId: string,
+  targetUserId: string,
+  cursor?: string,
+) {
+  const ctx = await getViewerContext(viewerId);
+  if (ctx.blockedUserIds.includes(targetUserId)) {
+    throw new NotFoundError('Pengguna tidak ditemukan.');
+  }
+
+  const target = await prisma.user.findUnique({
+    where: { id: targetUserId },
+    select: {
+      id: true,
+      profile: { select: { isPrivate: true } },
+    },
+  });
+  if (!target) {
+    throw new NotFoundError('Pengguna tidak ditemukan.');
+  }
+
+  const isSelf = viewerId === targetUserId;
+  const isPrivate = target.profile?.isPrivate ?? false;
+  if (!isSelf && isPrivate && !ctx.friendIds.includes(targetUserId)) {
+    return { posts: [], nextCursor: null };
+  }
+
+  if (cursor) {
+    const cursorPost = await prisma.post.findUnique({
+      where: { id: cursor },
+      select: { id: true },
+    });
+    if (!cursorPost) {
+      throw new BadRequestError('Cursor paginasi tidak valid.');
+    }
+  }
+
+  const limit = APP_CONFIG.FEED_PAGE_SIZE;
+  const rows = await prisma.post.findMany({
+    where: {
+      authorId: targetUserId,
+      deletedAt: null,
+      isAnonymous: false,
+    },
+    include: POST_INCLUDE,
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: limit + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+  });
+
+  const hasMore = rows.length > limit;
+  const pageItems = hasMore ? rows.slice(0, limit) : rows;
+  const nextCursor = hasMore ? pageItems[pageItems.length - 1].id : null;
+
+  return {
+    posts: pageItems.map((p) => formatPostResponse(p, viewerId)),
+    nextCursor,
   };
 }
 

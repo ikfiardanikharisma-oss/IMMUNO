@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   handleBlockUser,
   handleGetUserProfile,
+  handleListUserPosts,
   handleSearchUsers,
   handleUnblockUser,
 } from '../controllers/friends.controller';
@@ -20,6 +21,10 @@ const searchUsersQuerySchema = z.object({
     .min(2, 'Kata kunci pencarian minimal 2 karakter.'),
 });
 
+const cursorQuerySchema = z.object({
+  cursor: z.string().uuid('Cursor paginasi tidak valid.').optional(),
+});
+
 export const usersRouter = Router();
 
 usersRouter.get(
@@ -34,6 +39,13 @@ usersRouter.get(
   requireAuth,
   validate({ params: idParamsSchema }),
   handleGetUserProfile,
+);
+
+usersRouter.get(
+  '/:id/posts',
+  requireAuth,
+  validate({ params: idParamsSchema, query: cursorQuerySchema }),
+  handleListUserPosts,
 );
 
 usersRouter.post(
