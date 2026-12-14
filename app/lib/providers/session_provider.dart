@@ -103,3 +103,4 @@ final FutureProvider<BadgeCounts> badgeCountsProvider =
       // Chat dan notifikasi belum tersambung ke backend: jangan tampilkan angka.
       return const BadgeCounts();
     });
+    
