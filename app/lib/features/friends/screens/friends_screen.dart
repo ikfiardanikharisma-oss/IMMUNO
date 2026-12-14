@@ -244,54 +244,113 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: AppSpacing.screenPadding,
         children: <Widget>[
-          if (incoming.isNotEmpty) ...<Widget>[
-            Text('Permintaan masuk (${incoming.length})', style: AppTextStyles.h3),
-            const SizedBox(height: AppSpacing.gapChip),
+          Text(
+            'Permintaan masuk (${incoming.length})',
+            style: AppTextStyles.h3,
+          ),
+          const SizedBox(height: AppSpacing.gapChip),
+          if (incoming.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.gapSection),
+              child: Text(
+                'Belum ada permintaan masuk.',
+                style: AppTextStyles.meta,
+              ),
+            )
+          else
             ...incoming.map(
               (Friend f) => Padding(
                 padding: AppSpacing.itemBottom,
-                child: _UserRelationCard(
-                  user: f.user,
-                  onTap: () => context.push('/pengguna/${f.user.id}'),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
+                child: Container(
+                  padding: AppSpacing.cardPadding,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: AppRadius.cardAll,
+                    border: Border.all(color: AppColors.borderSoft, width: 1),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      TextButton(
-                        onPressed: () => _runAction(
-                          () => ref
-                              .read(friendsProvider.notifier)
-                              .rejectRequest(f.user.id),
-                          'Permintaan ditolak',
-                        ),
-                        child: Text(
-                          'Tolak',
-                          style: AppTextStyles.label.copyWith(
-                            color: AppColors.textMuted,
-                          ),
+                      InkWell(
+                        onTap: () => context.push('/pengguna/${f.user.id}'),
+                        child: Row(
+                          children: <Widget>[
+                            AppAvatar(
+                              name: f.user.username,
+                              imageUrl: f.user.avatarUrl,
+                              size: 44,
+                            ),
+                            const SizedBox(width: AppSpacing.gapChip),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    '@${f.user.username}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextStyles.titleItem,
+                                  ),
+                                  if (f.user.bio.isNotEmpty) ...<Widget>[
+                                    const SizedBox(height: AppSpacing.xs),
+                                    Text(
+                                      f.user.bio,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyles.meta,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      SecondaryButton(
-                        label: 'Terima',
-                        onPressed: () => _runAction(
-                          () => ref
-                              .read(friendsProvider.notifier)
-                              .acceptRequest(f.user.id),
-                          'Sekarang kalian berteman',
-                        ),
+                      const SizedBox(height: AppSpacing.gapCard),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: SecondaryButton(
+                              label: 'Tolak',
+                              onPressed: () => _runAction(
+                                () => ref
+                                    .read(friendsProvider.notifier)
+                                    .rejectRequest(f.user.id),
+                                'Permintaan ditolak',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.gapChip),
+                          Expanded(
+                            child: PrimaryButton(
+                              label: 'Terima',
+                              onPressed: () => _runAction(
+                                () => ref
+                                    .read(friendsProvider.notifier)
+                                    .acceptRequest(f.user.id),
+                                'Sekarang kalian berteman',
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.gapSection),
-          ],
-          if (outgoing.isNotEmpty) ...<Widget>[
+          const SizedBox(height: AppSpacing.gapSection),
+          Text(
+            'Permintaan terkirim (${outgoing.length})',
+            style: AppTextStyles.h3,
+          ),
+          const SizedBox(height: AppSpacing.gapChip),
+          if (outgoing.isEmpty)
             Text(
-              'Permintaan terkirim (${outgoing.length})',
-              style: AppTextStyles.h3,
-            ),
-            const SizedBox(height: AppSpacing.gapChip),
+              'Belum ada permintaan terkirim.',
+              style: AppTextStyles.meta,
+            )
+          else
             ...outgoing.map(
               (Friend f) => Padding(
                 padding: AppSpacing.itemBottom,
@@ -310,7 +369,6 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
                 ),
               ),
             ),
-          ],
         ],
       ),
     );
