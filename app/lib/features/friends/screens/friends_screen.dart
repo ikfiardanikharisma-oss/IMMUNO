@@ -566,7 +566,10 @@ class _UserRelationCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.gapChip),
-              trailing,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 120),
+                child: trailing,
+              ),
             ],
           ),
         ),
