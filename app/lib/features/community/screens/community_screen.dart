@@ -146,15 +146,14 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                             icon: LucideIcons.users,
                             title: _selectedTab == 0
                                 ? 'Belum ada Ruang diikuti'
-                                : 'Ruang tidak ditemukan',
+                                : (query.isEmpty
+                                    ? 'Semua Ruang sudah diikuti'
+                                    : 'Ruang tidak ditemukan'),
                             message: _selectedTab == 0
                                 ? 'Jelajahi Ruang untuk menemukan komunitas yang nyaman untukmu.'
-                                : 'Coba kata kunci lain untuk mencari Ruang.',
-                            actionLabel:
-                                _selectedTab == 0 ? 'Jelajahi Ruang' : null,
-                            onAction: _selectedTab == 0
-                                ? () => setState(() => _selectedTab = 1)
-                                : null,
+                                : (query.isEmpty
+                                    ? 'Kamu sudah bergabung di semua Ruang yang tersedia.'
+                                    : 'Coba kata kunci lain untuk mencari Ruang.'),
                           ),
                         ],
                       ),
@@ -168,19 +167,16 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                         .refresh(),
                     child: ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: AppSpacing.screenPadding,
+                      padding: EdgeInsets.zero,
                       itemCount: rooms.length,
                       itemBuilder: (BuildContext context, int index) {
                         final Room room = rooms[index];
-                        return Padding(
-                          padding: AppSpacing.itemBottom,
-                          child: _RoomCard(
-                            room: room,
-                            isJoining: _joiningRoomId == room.id,
-                            onTap: () => context.push('/ruang/${room.id}'),
-                            onJoinTap:
-                                room.isJoined ? null : () => _joinRoom(room),
-                          ),
+                        return _RoomCard(
+                          room: room,
+                          isJoining: _joiningRoomId == room.id,
+                          onTap: () => context.push('/ruang/${room.id}'),
+                          onJoinTap:
+                              room.isJoined ? null : () => _joinRoom(room),
                         );
                       },
                     ),
@@ -212,63 +208,56 @@ class _RoomCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      borderRadius: AppRadius.cardAll,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.cardAll,
         child: Container(
-          padding: AppSpacing.cardPadding,
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.cardAll,
-            border: Border.all(color: AppColors.borderSoft, width: 1),
+          padding: AppSpacing.screenPadding,
+          decoration: const BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: AppColors.borderSoft, width: 1),
+            ),
           ),
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(room.name, style: AppTextStyles.h3),
-                        const SizedBox(height: AppSpacing.xs),
-                        Wrap(
-                          spacing: AppSpacing.gapChip,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: <Widget>[
-                            AppTag(label: room.category.label),
-                            Text(
-                              '${room.memberCount} anggota',
-                              style: AppTextStyles.metaTabular,
-                            ),
-                          ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(room.name, style: AppTextStyles.h3),
+                    if (room.description.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        room.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.body.copyWith(
+                          color: AppColors.textSecondary,
                         ),
-                      ],
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      '${room.category.label} · ${room.memberCount} anggota',
+                      style: AppTextStyles.metaTabular,
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.gapChip),
-                  if (room.isJoined)
-                    const AppTag(label: 'Tergabung')
-                  else
-                    SecondaryButton(
-                      label: isJoining ? 'Memproses...' : 'Gabung',
-                      onPressed: isJoining ? null : onJoinTap,
-                    ),
-                ],
-              ),
-              if (room.description.isNotEmpty) ...<Widget>[
-                const SizedBox(height: AppSpacing.gapChip),
-                Text(
-                  room.description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                  ],
                 ),
-              ],
+              ),
+              const SizedBox(width: AppSpacing.gapChip),
+              if (room.isJoined)
+                Text(
+                  'Tergabung',
+                  style: AppTextStyles.meta.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                )
+              else
+                SecondaryButton(
+                  label: isJoining ? 'Memproses...' : 'Gabung',
+                  onPressed: isJoining ? null : onJoinTap,
+                ),
             ],
           ),
         ),
