@@ -1,12 +1,32 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/models.dart';
+import 'community_provider.dart';
+import 'post_detail_provider.dart';
+import 'posts_provider.dart';
 import 'repository_providers.dart';
+import 'room_detail_provider.dart';
+import 'rooms_provider.dart';
 
 class SessionNotifier extends AsyncNotifier<User?> {
   @override
   Future<User?> build() async {
     return ref.read(authRepositoryProvider).restoreSession();
+  }
+
+  void _resetUserScopedState() {
+    ref.invalidate(feedFilterProvider);
+    ref.invalidate(feedProvider);
+    ref.invalidate(roomsProvider);
+    ref.invalidate(communityQueryProvider);
+    ref.invalidate(communityScopeRoomsProvider);
+    ref.invalidate(roomDetailProvider);
+    ref.invalidate(roomFeedProvider);
+    ref.invalidate(postDetailProvider);
+    ref.invalidate(postCommentsProvider);
+    ref.invalidate(savedPostsProvider);
+    ref.invalidate(badgeCountsProvider);
+    ref.invalidate(friendIdsProvider);
   }
 
   Future<void> login(String identifier, String password) async {
@@ -17,6 +37,9 @@ class SessionNotifier extends AsyncNotifier<User?> {
             password: password,
           ),
     );
+    if (state.value != null) {
+      _resetUserScopedState();
+    }
   }
 
   Future<void> register({
@@ -36,6 +59,9 @@ class SessionNotifier extends AsyncNotifier<User?> {
             city: city,
           ),
     );
+    if (state.value != null) {
+      _resetUserScopedState();
+    }
   }
 
   Future<void> updateUser(User updated) async {
@@ -46,11 +72,13 @@ class SessionNotifier extends AsyncNotifier<User?> {
 
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
+    _resetUserScopedState();
     state = const AsyncData<User?>(null);
   }
 
   /// Dipanggil interceptor saat menerima 401 pada endpoint terproteksi.
   void handleUnauthorized() {
+    _resetUserScopedState();
     state = const AsyncData<User?>(null);
   }
 }

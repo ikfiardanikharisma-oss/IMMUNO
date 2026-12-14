@@ -8,11 +8,14 @@ import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/onboarding_rooms_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/splash_screen.dart';
+import '../../features/community/screens/community_screen.dart';
+import '../../features/community/screens/room_detail_screen.dart';
 import '../../features/gallery/screens/gallery_screen.dart';
 import '../../features/home/screens/compose_post_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/home/screens/post_detail_screen.dart';
 import '../../features/home/screens/saved_posts_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
 import '../../features/search/screens/search_screen.dart';
 import '../../providers/session_provider.dart';
 import 'app_shell.dart';
@@ -128,12 +131,7 @@ GoRouter buildAppRouter({
             GoRoute(
               path: '/komunitas',
               builder: (BuildContext context, GoRouterState state) =>
-                  const PlaceholderScreen(
-                    title: 'Komunitas',
-                    description:
-                        'Daftar Ruang saya dan Jelajahi akan dibangun pada Checkpoint 4.',
-                    isShellTab: true,
-                  ),
+                  const CommunityScreen(),
             ),
           ],
         ),
@@ -156,11 +154,7 @@ GoRouter buildAppRouter({
             GoRoute(
               path: '/profil',
               builder: (BuildContext context, GoRouterState state) =>
-                  const PlaceholderScreen(
-                    title: 'Profil',
-                    description: 'Profil Saya akan dibangun pada Checkpoint 5.',
-                    isShellTab: true,
-                  ),
+                  const ProfileScreen(),
             ),
           ],
         ),
@@ -216,12 +210,9 @@ GoRouter buildAppRouter({
     GoRoute(
       path: '/ruang/:id',
       parentNavigatorKey: rootKey,
-      builder: (BuildContext context, GoRouterState state) =>
-          PlaceholderScreen(
-            title: 'Halaman Ruang',
-            description:
-                'Detail ruang (${state.pathParameters['id']}) akan dibangun pada Checkpoint 4.',
-          ),
+      builder: (BuildContext context, GoRouterState state) => RoomDetailScreen(
+        roomId: state.pathParameters['id'] ?? '',
+      ),
     ),
     GoRoute(
       path: '/event/:id',
