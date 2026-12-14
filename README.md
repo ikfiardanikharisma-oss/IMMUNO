@@ -1,62 +1,79 @@
 # Immuno
 
-Aplikasi mobile komunitas untuk penyintas penyakit autoimun: ruang aman untuk bercerita, saling mendukung, bergabung di Ruang, ikut event, berteman, dan berkirim pesan.
-*Bersama, lebih kuat.*
-
-> Proyek akhir semester — <Pemograman Aplikasi Bergerak>
-> Pembuat: <Ikfi Ardani Khariasma> (<24051214165>)
-
-## Status
-Sedang dikerjakan. Lihat progres tiap tahap di [`docs/PROGRESS.md`](docs/PROGRESS.md) dan catatan harian di [`docs/logs/`](docs/logs/).
-
-| Tahap | Status |
-|---|---|
-| Fondasi Flutter + tema | 🔄 |
-| UI Autentikasi & Onboarding | ⬜ |
-| UI Beranda & Postingan | ⬜ |
-| UI Komunitas | ⬜ |
-| UI Teman, Profil, Pesan | ⬜ |
-| Backend + Database | ⬜ |
-| Integrasi & Deploy | ⬜ |
+Aplikasi mobile komunitas untuk penyintas dan pejuang kondisi autoimun — tempat berbagi cerita, saling mendengarkan, dan memberi dukungan secara aman dan nyaman.
 
 ## Fitur
-- Akun dengan username samaran (identitas asli tidak ditampilkan)
-- Postingan "Butuh Didengar" / "Butuh Saran", opsi anonim, foto/video
-- Reaksi (Peluk, Semangat) dan komentar
-- Ruang komunitas: postingan, event, anggota, aturan
-- Pertemanan dan chat antar teman
-- Notifikasi, pengaturan privasi, laporkan konten
+
+### Sudah Berjalan (Terhubung ke Backend API)
+- **Autentikasi & Onboarding**: Daftar akun, masuk (email/username), lupa/reset kata sandi, pilih Ruang awal, dan keluar (`logout`).
+- **Beranda & Postingan**: Feed `Untukmu`, `Ruang saya`, dan filter per Ruang dengan paginasi cursor; buat postingan (`Butuh Didengar` / `Butuh Saran`), postingan anonim, serta reaksi **Peluk** & **Semangat** (optimistis).
+- **Detail Postingan & Komentar**: Daftar komentar dengan paginasi cursor, kirim komentar sesuai aturan `DIDENGAR`/`SARAN`, dan hapus komentar milik sendiri.
+- **Komunitas**: Tab `Ruang saya` dan `Jelajahi`, pencarian Ruang, gabung Ruang, serta halaman Detail Ruang.
+- **Bookmark / Tersimpan & Pencarian**: Simpan postingan ke daftar Tersimpan (`GET /bookmarks`), serta cari cerita dan hashtag (`GET /search`).
+- **Teman & Profil**: Daftar teman, permintaan masuk/keluar, cari pengguna, profil pengguna lain (4 kondisi tombol + blokir dua arah), dan layar Profil dengan akses ke Tersimpan.
+
+### Tahap Pengembangan Berikutnya
+- Chat 1-lawan-1 antar teman, notifikasi realtime, halaman Event Ruang, pelaporan konten, unggah media foto/video, serta pengaturan & privasi lanjutan.
 
 ## Tech Stack
-- **Mobile:** Flutter (Dart), Riverpod, go_router
-- **Backend:** Node.js, Express, TypeScript, Prisma
-- **Database:** MySQL
-- **Alat:** Git/GitHub, Postman, Antigravity IDE
+- **Mobile (`app/`)**: Flutter, Dart, Riverpod (`flutter_riverpod`), `go_router`, `dio`, `flutter_secure_storage`, `google_fonts` (Plus Jakarta Sans), `lucide_icons_flutter`.
+- **Backend (`backend/`)**: Node.js, TypeScript, Express 5, Prisma ORM, MySQL, Zod, JWT (`jsonwebtoken`), `bcryptjs`.
 
-## Struktur Repo
+## Arsitektur
+- **Flutter**: `Screen` → `Provider (Riverpod)` → `Repository (Api* / Mock*)` → `Model`
+- **Backend**: `Route` → `Controller` → `Service` → `Prisma (MySQL)`
+
+## Struktur Folder
+```text
+IMMUNO/
+├── app/          # Aplikasi Flutter (lib/core, lib/data, lib/providers, lib/features)
+├── backend/      # REST API Express + TypeScript + Prisma
+├── docs/         # Dokumentasi API, ERD, progres, dan log harian
+└── document/     # Dokumen konteks & acuan desain proyek
 ```
-app/        Aplikasi Flutter
-backend/    REST API (menyusul)
-docs/       Log harian, screenshot, ERD, dokumentasi API
-design/     Referensi desain (opsional)
-```
-Dokumen acuan: [`00_MASTER_CONTEXT.md`](00_MASTER_CONTEXT.md) dan [`DESIGN.md`](DESIGN.md).
 
-## Cara Menjalankan (Aplikasi)
-```bash
-cd app
-flutter pub get
-flutter run
-```
-Butuh emulator Android atau HP dengan USB debugging aktif.
+## Cara Menjalankan
 
-## Akun Demo
-Data masih dummy (fiktif).
-- Username: `kupu_ungu`
-- Kata sandi: `<isi sesuai yang dibuat agent>`
+### Prasyarat
+- MySQL lokal berjalan (mis. melalui **XAMPP** atau **Laragon**) dengan database kosong bernama `immuno`.
+- Node.js (disarankan LTS) dan Flutter SDK.
 
-## Screenshot
-_(Tambahkan setelah UI jadi: `docs/screenshots/...`)_
+### 1. Backend (`backend/`)
+1. Masuk ke folder `backend/` dan pasang dependensi:
+   ```bash
+   npm install
+   ```
+2. Salin `backend/.env.example` menjadi `backend/.env`, lalu sesuaikan `DATABASE_URL` dan `JWT_SECRET` (jangan gunakan nilai default di produksi).
+3. Jalankan migrasi dan seed database:
+   ```bash
+   npm run db:migrate
+   npm run db:seed
+   ```
+   _(Untuk reset ulang database dari awal: `npm run db:reset`)_
+4. Jalankan server pengembangan:
+   ```bash
+   npm run dev
+   ```
+   Server berjalan di `http://localhost:3000/api/v1`.
 
-## Catatan
-Aplikasi ini bukan layanan medis. Semua data pada demo adalah data fiktif.
+### 2. Aplikasi Flutter (`app/`)
+1. Masuk ke folder `app/` dan pasang dependensi:
+   ```bash
+   flutter pub get
+   ```
+2. Jalankan aplikasi (secara default terhubung ke backend API):
+   ```bash
+   flutter run -d chrome
+   ```
+   Untuk menjalankan dengan data dummy lokal (tanpa backend):
+   ```bash
+   flutter run -d chrome --dart-define=USE_MOCK_API=true
+   ```
+
+## Akun Demo Seed
+- **Username**: `kupu_ungu`
+- **Kata sandi**: `Immuno123`
+
+## Dokumentasi Terkait
+- [Dokumentasi API (`docs/api.md`)](docs/api.md)
+- [Diagram ERD (`docs/erd.md`)](docs/erd.md)
