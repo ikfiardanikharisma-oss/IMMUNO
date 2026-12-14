@@ -32,7 +32,7 @@ class PrimaryButton extends StatelessWidget {
     return SizedBox(
       width: fullWidth ? double.infinity : null,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 40),
         child: Material(
           color: bgColor,
           borderRadius: AppRadius.controlAll,
@@ -167,7 +167,7 @@ class _OutlinedActionButton extends StatelessWidget {
     return SizedBox(
       width: fullWidth ? double.infinity : null,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 40),
         child: Material(
           color: AppColors.surface,
           shape: RoundedRectangleBorder(

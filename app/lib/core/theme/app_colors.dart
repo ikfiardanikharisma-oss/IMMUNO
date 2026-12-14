@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// Token warna Immuno: palet bersih, modern, hangat, dan profesional.
 abstract final class AppColors {
   // Brand & Aksen (deep plum yang tenang, tidak mencolok)
-  static const Color primary = Color(0xFF7A2E7A);
+  static const Color primary = Color(0xFF853385);
   static const Color onPrimary = Color(0xFFFFFFFF);
   static const Color primaryDeep = Color(0xFF531B53);
   static const Color accent = Color(0xFFE7CCE9);
@@ -17,14 +17,14 @@ abstract final class AppColors {
   static const Color inputFill = Color(0xFFFFFFFF);
 
   // Tipografi netral berketajaman tinggi
-  static const Color textPrimary = Color(0xFF18181B);
+  static const Color textPrimary = Color(0xFF3B1243);
   static const Color textSecondary = Color(0xFF52525B);
   static const Color textMuted = Color(0xFF8A8A94);
   static const Color chipText = Color(0xFF3F3F46);
 
   // Garis & kontrol
   static const Color border = Color(0xFFE4E4E7);
-  static const Color borderSoft = Color(0xFFEFEFF2);
+  static const Color borderSoft = Color(0xFFF0E6F3);
   static const Color radioBorder = Color(0xFFD4D4D8);
   static const Color switchOff = Color(0xFFD4D4D8);
   static const Color dotInactive = Color(0xFFE4E4E7);

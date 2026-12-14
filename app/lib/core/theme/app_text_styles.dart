@@ -24,45 +24,45 @@ abstract final class AppTextStyles {
   }
 
   static final TextStyle display = _base(
-    size: 32,
+    size: 28,
     weight: FontWeight.w700,
-    letterSpacing: -0.6,
+    letterSpacing: -0.5,
   );
 
   static final TextStyle h1 = _base(
-    size: 22,
+    size: 20,
     weight: FontWeight.w700,
-    letterSpacing: -0.4,
+    letterSpacing: -0.3,
   );
 
   static final TextStyle h2 = _base(
-    size: 19,
+    size: 17,
     weight: FontWeight.w700,
-    letterSpacing: -0.3,
+    letterSpacing: -0.25,
   );
 
   static final TextStyle h2Tabular = _base(
-    size: 19,
+    size: 17,
     weight: FontWeight.w700,
-    letterSpacing: -0.3,
+    letterSpacing: -0.25,
     fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
   );
 
   static final TextStyle h3 = _base(
-    size: 17,
+    size: 15,
     weight: FontWeight.w700,
     letterSpacing: -0.2,
   );
 
   static final TextStyle h3Tabular = _base(
-    size: 17,
+    size: 15,
     weight: FontWeight.w700,
     color: AppColors.primary,
     fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
   );
 
   static final TextStyle titleItem = _base(
-    size: 15,
+    size: 14,
     weight: FontWeight.w600,
     letterSpacing: -0.1,
   );

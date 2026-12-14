@@ -40,8 +40,8 @@ abstract final class AppSpacing {
   static const double bubblePhotoPad = 6;
   static const double dateBlockV = 8;
   static const double tabV = 11;
-  static const double buttonV = 13;
-  static const double buttonH = 16;
+  static const double buttonV = 10;
+  static const double buttonH = 14;
   static const double badgeH = 5;
   static const double gridGap = 6;
 
