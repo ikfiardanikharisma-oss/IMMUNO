@@ -117,7 +117,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            const AppMainHeader(title: 'Teman'),
+            const AppMainHeader(title: 'Teman Senasib'),
             AppTabs(
               tabs: const <String>['Teman saya', 'Permintaan', 'Cari'],
               selectedIndex: _selectedTab,
@@ -196,12 +196,28 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
             child: _UserRelationCard(
               user: f.user,
               onTap: () => context.push('/pengguna/${f.user.id}'),
-              trailing: TextButton(
-                onPressed: () => _confirmRemove(f.user),
-                child: Text(
-                  'Hapus',
-                  style: AppTextStyles.label.copyWith(color: AppColors.danger),
+              trailing: PopupMenuButton<String>(
+                icon: const Icon(
+                  LucideIcons.ellipsisVertical,
+                  size: 20,
+                  color: AppColors.textMuted,
                 ),
+                onSelected: (String value) {
+                  if (value == 'remove') {
+                    _confirmRemove(f.user);
+                  }
+                },
+                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                  PopupMenuItem<String>(
+                    value: 'remove',
+                    child: Text(
+                      'Hapus teman',
+                      style: AppTextStyles.body.copyWith(
+                        color: AppColors.danger,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           );
@@ -533,9 +549,18 @@ class _UserRelationCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.titleItem,
                     ),
-                    if (user.city.isNotEmpty) ...<Widget>[
+                    if (user.conditions.isNotEmpty ||
+                        user.city.isNotEmpty) ...<Widget>[
                       const SizedBox(height: AppSpacing.xs),
-                      Text(user.city, style: AppTextStyles.meta),
+                      Text(
+                        <String>[
+                          ...user.conditions,
+                          if (user.city.isNotEmpty) user.city,
+                        ].join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.meta,
+                      ),
                     ],
                   ],
                 ),
