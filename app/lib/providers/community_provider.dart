@@ -51,9 +51,10 @@ class CommunityRoomsNotifier extends AsyncNotifier<List<Room>> {
           );
     }
     ref.invalidate(roomsProvider);
-    ref.invalidate(communityScopeRoomsProvider('mine'));
-    ref.invalidate(communityScopeRoomsProvider('explore'));
-    ref.invalidate(roomDetailProvider(roomId));
+    ref.invalidate(
+      communityScopeRoomsProvider(scope == 'mine' ? 'explore' : 'mine'),
+    );
+    ref.invalidateSelf();    ref.invalidate(roomDetailProvider(roomId));
     ref.invalidate(feedProvider);
   }
 }
