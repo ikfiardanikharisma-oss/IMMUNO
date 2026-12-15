@@ -191,6 +191,40 @@ export async function getOwnProfile(userId: string): Promise<PublicOwnAccount> {
   return formatOwnAccount(user);
 }
 
+export async function updateOwnProfile(
+  userId: string,
+  input: {
+    city?: string;
+    conditions?: ConditionType[];
+  },
+): Promise<PublicOwnAccount> {
+  const uniqueConditions =
+    input.conditions !== undefined
+      ? Array.from(new Set(input.conditions))
+      : undefined;
+
+  await prisma.$transaction(async (tx) => {
+    if (input.city !== undefined) {
+      await tx.profile.update({
+        where: { userId },
+        data: { city: input.city },
+      });
+    }
+    if (uniqueConditions !== undefined) {
+      await tx.profileCondition.deleteMany({
+        where: { userId },
+      });
+      if (uniqueConditions.length > 0) {
+        await tx.profileCondition.createMany({
+          data: uniqueConditions.map((condition) => ({ userId, condition })),
+        });
+      }
+    }
+  });
+
+  return getOwnProfile(userId);
+}
+
 export async function requestPasswordReset(emailInput: string): Promise<void> {
   const email = emailInput.trim().toLowerCase();
   const user = await prisma.user.findUnique({

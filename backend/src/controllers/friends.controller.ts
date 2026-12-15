@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { sendSuccess } from '../lib/response';
+import { updateOwnProfile } from '../services/auth.service';
 import {
   acceptFriendRequest,
   blockUser,
@@ -82,6 +83,22 @@ export async function handleRemoveFriend(
       String(req.params.userId),
     );
     sendSuccess(res, result, 'Hubungan pertemanan dihapus.');
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleUpdateMyProfile(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const user = await updateOwnProfile(req.authUser!.id, {
+      city: req.body.city,
+      conditions: req.body.conditions,
+    });
+    sendSuccess(res, { user }, 'Profil berhasil diperbarui.');
   } catch (err) {
     next(err);
   }

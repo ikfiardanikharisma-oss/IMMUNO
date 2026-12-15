@@ -147,3 +147,8 @@ Semua endpoint di bawah wajib Bearer token (`requireAuth`). Menegakkan aturan D-
   - Body: `{ "content": "..." }` (wajib 1–1000 karakter, `MESSAGE_MAX_CHARS = 1000`).
   - Respons `201`: `{ "success": true, "data": { "message": { "id", "conversationId", "senderId", "isOwnMessage", "content", "readAt", "createdAt" } }, "message": "Pesan terkirim." }`
   - Galat: `400` jika kosong/`> 1000` karakter, `403` jika bukan peserta, pertemanan putus, atau diblokir.
+- `PATCH /users/me` _(Bearer token)_
+  - Body (opsional, minimal satu harus diisi): `{ "city": "Bandung", "conditions": ["LUPUS", "HASHIMOTO"] }`
+  - Hanya mengubah `city` dan `conditions` milik user login (`username`, `email`, dan `role` tidak dapat diubah).
+  - Respons `200`: `{ "success": true, "data": { "user": { ... } }, "message": "Profil berhasil diperbarui." }` (format `user` sama dengan `GET /auth/me`).
+  - Galat: `400` validasi (kosong, kota > 100 karakter, kondisi tidak valid), `401` tanpa token.

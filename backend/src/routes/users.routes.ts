@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { ConditionType } from '@prisma/client';
 import { z } from 'zod';
 import {
   handleBlockUser,
@@ -6,6 +7,7 @@ import {
   handleListUserPosts,
   handleSearchUsers,
   handleUnblockUser,
+  handleUpdateMyProfile,
 } from '../controllers/friends.controller';
 import { requireAuth } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
@@ -25,7 +27,40 @@ const cursorQuerySchema = z.object({
   cursor: z.string().uuid('Cursor paginasi tidak valid.').optional(),
 });
 
+const conditionValues = Object.values(ConditionType) as [
+  ConditionType,
+  ...ConditionType[],
+];
+
+const updateMyProfileBodySchema = z
+  .object({
+    city: z
+      .string()
+      .trim()
+      .max(100, 'Kota maksimal 100 karakter.')
+      .optional(),
+    conditions: z
+      .array(
+        z.enum(conditionValues, {
+          error: 'Pilihan kondisi tidak valid.',
+        }),
+      )
+      .max(20, 'Maksimal 20 kondisi.')
+      .optional(),
+  })
+  .refine(
+    (data) => data.city !== undefined || data.conditions !== undefined,
+    { message: 'Minimal satu field (city atau conditions) harus diisi.' },
+  );
+
 export const usersRouter = Router();
+
+usersRouter.patch(
+  '/me',
+  requireAuth,
+  validate({ body: updateMyProfileBodySchema }),
+  handleUpdateMyProfile,
+);
 
 usersRouter.get(
   '/search',
