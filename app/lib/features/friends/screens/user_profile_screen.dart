@@ -10,6 +10,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../data/models/models.dart';
+import '../../../providers/chat_provider.dart';
 import '../../../providers/friends_provider.dart';
 import '../../../providers/posts_provider.dart';
 import '../../home/widgets/feed_post_item.dart';
@@ -33,6 +34,22 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
       await action();
       if (!mounted) return;
       showAppSnackBar(context, okMsg);
+    } catch (error) {
+      if (!mounted) return;
+      showAppSnackBar(context, error.toString());
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
+  Future<void> _openChat() async {
+    setState(() => _isBusy = true);
+    try {
+      final Conversation conv = await ref
+          .read(conversationsProvider.notifier)
+          .openWithUser(widget.userId);
+      if (!mounted) return;
+      context.push('/chat/${conv.id}', extra: conv);
     } catch (error) {
       if (!mounted) return;
       showAppSnackBar(context, error.toString());
@@ -361,11 +378,25 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                     'Sekarang kalian berteman',
                   ),
         ),
-      FriendshipStatus.friends => SecondaryButton(
-          label: 'Teman',
-          onPressed: _isBusy
-              ? null
-              : () => _confirmRemoveFriend(friend.user.username),
+      FriendshipStatus.friends => Row(
+          children: <Widget>[
+            Expanded(
+              child: PrimaryButton(
+                label: 'Kirim pesan',
+                isLoading: _isBusy,
+                onPressed: _isBusy ? null : _openChat,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.gapChip),
+            Expanded(
+              child: SecondaryButton(
+                label: 'Teman',
+                onPressed: _isBusy
+                    ? null
+                    : () => _confirmRemoveFriend(friend.user.username),
+              ),
+            ),
+          ],
         ),
     };
   }

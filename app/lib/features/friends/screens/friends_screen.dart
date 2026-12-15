@@ -12,6 +12,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../data/models/models.dart';
+import '../../../providers/chat_provider.dart';
 import '../../../providers/friends_provider.dart';
 import '../../../providers/repository_providers.dart';
 
@@ -88,6 +89,18 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
       await action();
       if (!mounted) return;
       showAppSnackBar(context, okMsg);
+    } catch (error) {
+      if (!mounted) return;
+      showAppSnackBar(context, error.toString());
+    }
+  }
+
+  Future<void> _openChatWith(String userId) async {
+    try {
+      final Conversation conv =
+          await ref.read(conversationsProvider.notifier).openWithUser(userId);
+      if (!mounted) return;
+      context.push('/chat/${conv.id}', extra: conv);
     } catch (error) {
       if (!mounted) return;
       showAppSnackBar(context, error.toString());
@@ -196,26 +209,40 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
             child: _UserRelationCard(
               user: f.user,
               onTap: () => context.push('/pengguna/${f.user.id}'),
-              trailing: PopupMenuButton<String>(
-                icon: const Icon(
-                  LucideIcons.ellipsisVertical,
-                  size: 20,
-                  color: AppColors.textMuted,
-                ),
-                onSelected: (String value) {
-                  if (value == 'remove') {
-                    _confirmRemove(f.user);
-                  }
-                },
-                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                  PopupMenuItem<String>(
-                    value: 'remove',
-                    child: Text(
-                      'Hapus teman',
-                      style: AppTextStyles.body.copyWith(
-                        color: AppColors.danger,
-                      ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  IconButton(
+                    tooltip: 'Kirim pesan',
+                    onPressed: () => _openChatWith(f.user.id),
+                    icon: const Icon(
+                      LucideIcons.messageSquare,
+                      size: 18,
+                      color: AppColors.primary,
                     ),
+                  ),
+                  PopupMenuButton<String>(
+                    icon: const Icon(
+                      LucideIcons.ellipsisVertical,
+                      size: 20,
+                      color: AppColors.textMuted,
+                    ),
+                    onSelected: (String value) {
+                      if (value == 'remove') {
+                        _confirmRemove(f.user);
+                      }
+                    },
+                    itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                      PopupMenuItem<String>(
+                        value: 'remove',
+                        child: Text(
+                          'Hapus teman',
+                          style: AppTextStyles.body.copyWith(
+                            color: AppColors.danger,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
