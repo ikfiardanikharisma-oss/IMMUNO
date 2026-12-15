@@ -1,3 +1,9 @@
+import { FriendshipStatus } from '@prisma/client';
+import {
+  BadRequestError,
+  ForbiddenError,
+  NotFoundError,
+} from '../lib/errors';
 import { prisma } from '../lib/prisma';
 import { getViewerContext } from './posts.helpers';
 
@@ -89,4 +95,71 @@ export async function listConversations(viewerId: string) {
   );
 
   return { conversations: formatted };
+}
+
+export async function createOrGetConversation(
+  viewerId: string,
+  targetUserId: string,
+) {
+  if (viewerId === targetUserId) {
+    throw new BadRequestError(
+      'Tidak dapat memulai percakapan dengan diri sendiri.',
+    );
+  }
+
+  const ctx = await getViewerContext(viewerId);
+  if (ctx.blockedUserIds.includes(targetUserId)) {
+    throw new NotFoundError('Pengguna tidak ditemukan.');
+  }
+
+  const target = await prisma.user.findUnique({
+    where: { id: targetUserId },
+    select: {
+      id: true,
+      profile: { select: { username: true, avatarUrl: true } },
+    },
+  });
+  if (!target) {
+    throw new NotFoundError('Pengguna tidak ditemukan.');
+  }
+
+  const [userAId, userBId] = canonicalPair(viewerId, targetUserId);
+  const pairKey = `${userAId}:${userBId}`;
+  const friendship = await prisma.friendship.findUnique({
+    where: { pairKey },
+    select: { status: true },
+  });
+
+  if (!friendship || friendship.status !== FriendshipStatus.ACCEPTED) {
+    throw new ForbiddenError('Chat hanya dapat dilakukan dengan teman.');
+  }
+
+  const conversation = await prisma.conversation.upsert({
+    where: { userAId_userBId: { userAId, userBId } },
+    create: { userAId, userBId },
+    update: {},
+    select: { id: true, updatedAt: true },
+  });
+
+  const unreadCount = await prisma.message.count({
+    where: {
+      conversationId: conversation.id,
+      senderId: { not: viewerId },
+      readAt: null,
+    },
+  });
+
+  return {
+    conversation: {
+      id: conversation.id,
+      peer: {
+        id: target.id,
+        username: target.profile?.username ?? 'pengguna',
+        avatarUrl: target.profile?.avatarUrl ?? null,
+      },
+      lastMessage: null,
+      unreadCount,
+      updatedAt: conversation.updatedAt,
+    },
+  };
 }
