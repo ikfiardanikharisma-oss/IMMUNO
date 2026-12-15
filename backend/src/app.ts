@@ -11,6 +11,7 @@ import {
   searchRouter,
 } from './routes/bookmarks.routes';
 import { commentsRouter, postCommentsRouter } from './routes/comments.routes';
+import { conversationsRouter } from './routes/conversations.routes';
 import { friendsRouter } from './routes/friends.routes';
 import { postsRouter } from './routes/posts.routes';
 import { roomsRouter } from './routes/rooms.routes';
@@ -39,6 +40,7 @@ export function createApp() {
   app.use('/api/v1/bookmarks', bookmarksRouter);
   app.use('/api/v1/search', searchRouter);
   app.use('/api/v1/comments', commentsRouter);
+  app.use('/api/v1/conversations', conversationsRouter);
   app.use('/api/v1/friends', friendsRouter);
   app.use('/api/v1/users', usersRouter);
   app.use('/api/v1/rooms', roomsRouter);
