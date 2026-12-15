@@ -128,3 +128,22 @@ Semua endpoint di bawah wajib Bearer token (`requireAuth`). Email pengguna tidak
   - Blokir dua arah (`POST` memutus pertemanan dan permintaan yang ada).
 - `GET /users/:id` (tambahan): menyertakan `joinedAt`, `friendCount`, `postCount` (publik non-anonim), dan `rooms` (maks. 5 nama); akun privat non-teman hanya menerima info dasar.
 - `GET /users/:id/posts?cursor=`: daftar postingan publik non-anonim milik pengguna, format sama dengan `GET /posts`, menghormati privasi dan blokir.
+
+
+## Chat 1-lawan-1 (Tahap 8)
+Semua endpoint di bawah wajib Bearer token (`requireAuth`). Menegakkan aturan D-08 (hanya antar teman berstatus `ACCEPTED`) dan D-02 (blokir dua arah ditolak).
+
+- `GET /conversations`
+  - Daftar percakapan user login, diurutkan dari pesan terbaru (`peer: { id, username, avatarUrl }`, `lastMessage`, `unreadCount`, `updatedAt`). Percakapan dengan pengguna yang saling blokir disembunyikan.
+- `GET /conversations/unread-count`
+  - Respons `200`: `{ "success": true, "data": { "unreadCount": 2 }, "message": "..." }`
+- `POST /conversations`
+  - Body: `{ "userId": "<uuid>" }`. Membuat atau mengembalikan percakapan yang sudah ada dengan teman.
+  - Galat: `400` jika diri sendiri, `403` jika bukan teman, `404` jika pengguna tidak ada/diblokir.
+- `GET /conversations/:id/messages?cursor=`
+  - Daftar pesan dalam percakapan (paginasi cursor `LIST_PAGE_SIZE = 20`, terbaru dulu) sekaligus menandai pesan lawan bicara sebagai terbaca (`readAt`).
+  - Galat: `403` jika bukan peserta atau ada blokir, `404` jika percakapan tidak ditemukan.
+- `POST /conversations/:id/messages`
+  - Body: `{ "content": "..." }` (wajib 1–1000 karakter, `MESSAGE_MAX_CHARS = 1000`).
+  - Respons `201`: `{ "success": true, "data": { "message": { "id", "conversationId", "senderId", "isOwnMessage", "content", "readAt", "createdAt" } }, "message": "Pesan terkirim." }`
+  - Galat: `400` jika kosong/`> 1000` karakter, `403` jika bukan peserta, pertemanan putus, atau diblokir.
