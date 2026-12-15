@@ -9,6 +9,7 @@ import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/onboarding_rooms_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/splash_screen.dart';
+import '../../features/chat/screens/messages_list_screen.dart';
 import '../../features/community/screens/community_screen.dart';
 import '../../features/community/screens/room_detail_screen.dart';
 import '../../features/friends/screens/friends_screen.dart';
@@ -178,10 +179,7 @@ GoRouter buildAppRouter({
       path: '/pesan',
       parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
-          const PlaceholderScreen(
-            title: 'Pesan',
-            description: 'Daftar percakapan akan dibangun pada Checkpoint 5.',
-          ),
+          const MessagesListScreen(),
     ),
     GoRoute(
       path: '/chat/:conversationId',
