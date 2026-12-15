@@ -2,6 +2,7 @@ import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import {
   FriendshipStatus,
+  MessageType,
   ReactionType,
   RoomRole,
 } from '@prisma/client';
@@ -18,6 +19,94 @@ function canonicalPairKey(a: string, b: string): string {
   return a < b ? `${a}:${b}` : `${b}:${a}`;
 }
 
+function canonicalPair(a: string, b: string): [string, string] {
+  return a < b ? [a, b] : [b, a];
+}
+
+async function seedConversationsIfEmpty(): Promise<void> {
+  const profiles = await prisma.profile.findMany({
+    where: {
+      username: { in: ['kupu_ungu', 'rembulan', 'senja_tenang'] },
+    },
+    select: { userId: true, username: true },
+  });
+  const byName = new Map(profiles.map((p) => [p.username, p.userId]));
+  const kupuId = byName.get('kupu_ungu');
+  const rembulanId = byName.get('rembulan');
+  const senjaId = byName.get('senja_tenang');
+  if (!kupuId || !rembulanId || !senjaId) return;
+
+  const baseMs = Date.now() - 1000 * 60 * 120;
+
+  // 1. kupu_ungu <-> rembulan (7 pesan, 2 terakhir dari rembulan belum dibaca)
+  const [remA, remB] = canonicalPair(kupuId, rembulanId);
+  const existingRemConv = await prisma.conversation.findUnique({
+    where: { userAId_userBId: { userAId: remA, userBId: remB } },
+    select: { id: true },
+  });
+  if (!existingRemConv) {
+    const remMessages = [
+      { senderId: rembulanId, content: 'Hai kupu_ungu, apa kabar hari ini?', unread: false },
+      { senderId: kupuId, content: 'Hai rembulan! Lumayan tenang, baru selesai jalan pagi sebentar.', unread: false },
+      { senderId: rembulanId, content: 'Wah senang dengernya, udara pagi memang bikin segar ya.', unread: false },
+      { senderId: kupuId, content: 'Iya banget. Kamu sendiri lagi sibuk apa minggu ini?', unread: false },
+      { senderId: rembulanId, content: 'Lagi nyicil jurnal harian sambil minum teh hangat.', unread: false },
+      { senderId: rembulanId, content: 'Oh iya, nanti kalau sempat cerita lagi ya soal rutinitas pagimu.', unread: true },
+      { senderId: rembulanId, content: 'Semangat selalu buat hari ini!', unread: true },
+    ];
+    await prisma.conversation.create({
+      data: {
+        userAId: remA,
+        userBId: remB,
+        messages: {
+          create: remMessages.map((m, idx) => {
+            const createdAt = new Date(baseMs + idx * 1000 * 60 * 5);
+            return {
+              senderId: m.senderId,
+              type: MessageType.TEXT,
+              content: m.content,
+              readAt: m.unread ? null : new Date(createdAt.getTime() + 1000 * 30),
+              createdAt,
+            };
+          }),
+        },
+      },
+    });
+  }
+
+  // 2. kupu_ungu <-> senja_tenang (3 pesan, sudah dibaca)
+  const [senA, senB] = canonicalPair(kupuId, senjaId);
+  const existingSenConv = await prisma.conversation.findUnique({
+    where: { userAId_userBId: { userAId: senA, userBId: senB } },
+    select: { id: true },
+  });
+  if (!existingSenConv) {
+    const senMessages = [
+      { senderId: kupuId, content: 'Hai senja_tenang, semangat skripsinya ya!' },
+      { senderId: senjaId, content: 'Terima kasih banyak kupu_ungu! Pelan-pelan tapi jalan terus.' },
+      { senderId: kupuId, content: 'Jangan lupa istirahat cukup juga di sela nulis.' },
+    ];
+    await prisma.conversation.create({
+      data: {
+        userAId: senA,
+        userBId: senB,
+        messages: {
+          create: senMessages.map((m, idx) => {
+            const createdAt = new Date(baseMs - 1000 * 60 * 60 + idx * 1000 * 60 * 7);
+            return {
+              senderId: m.senderId,
+              type: MessageType.TEXT,
+              content: m.content,
+              readAt: new Date(createdAt.getTime() + 1000 * 45),
+              createdAt,
+            };
+          }),
+        },
+      },
+    });
+  }
+}
+
 async function main(): Promise<void> {
   const existingDemo = await prisma.profile.findUnique({
     where: { username: 'kupu_ungu' },
@@ -25,7 +114,8 @@ async function main(): Promise<void> {
   });
 
   if (existingDemo) {
-    console.info('Data seed sudah ada, melewati proses seed ulang.');
+    await seedConversationsIfEmpty();
+    console.info('Data seed sudah ada, memastikan percakapan demo tersedia.');
     return;
   }
 
@@ -261,6 +351,7 @@ async function main(): Promise<void> {
     }),
   });
 
+  await seedConversationsIfEmpty();
   console.info('Seed Immuno berhasil dijalankan.');
 }
 
