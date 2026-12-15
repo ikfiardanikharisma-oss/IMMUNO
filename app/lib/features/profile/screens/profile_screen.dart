@@ -94,6 +94,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     padding: AppSpacing.screenPadding,
                     children: <Widget>[
                       Container(
+                        width: double.infinity,
                         padding: AppSpacing.cardPadding,
                         decoration: BoxDecoration(
                           color: AppColors.surface,
@@ -104,47 +105,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Row(
-                              children: <Widget>[
-                                AppAvatar(
-                                  name: activeUser.username,
-                                  imageUrl: activeUser.avatarUrl,
-                                  size: 56,
-                                ),
-                                const SizedBox(width: AppSpacing.gapSection),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        '@${activeUser.username}',
-                                        style: AppTextStyles.h2,
-                                      ),
-                                      if (activeUser.email.isNotEmpty) ...<Widget>[
-                                        const SizedBox(height: AppSpacing.xs),
-                                        Text(
-                                          activeUser.email,
-                                          style: AppTextStyles.meta,
-                                        ),
-                                      ],
-                                      if (activeUser.city.isNotEmpty) ...<Widget>[
-                                        const SizedBox(height: AppSpacing.xs),
-                                        Text(
-                                          activeUser.city,
-                                          style: AppTextStyles.meta,
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              ],
+                            AppAvatar(
+                              name: activeUser.username,
+                              imageUrl: activeUser.avatarUrl,
+                              size: 72,
                             ),
+                            const SizedBox(height: AppSpacing.gapCard),
+                            Text(
+                              '@${activeUser.username}',
+                              style: AppTextStyles.h2,
+                              textAlign: TextAlign.center,
+                            ),
+                            if (activeUser.city.isNotEmpty) ...<Widget>[
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                activeUser.city,
+                                style: AppTextStyles.meta,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
                             if (activeUser.conditions.isNotEmpty) ...<Widget>[
-                              const SizedBox(height: AppSpacing.gapSection),
+                              const SizedBox(height: AppSpacing.gapCard),
                               Wrap(
+                                alignment: WrapAlignment.center,
                                 spacing: AppSpacing.gapChip,
                                 runSpacing: AppSpacing.gapChip,
                                 children: activeUser.conditions
