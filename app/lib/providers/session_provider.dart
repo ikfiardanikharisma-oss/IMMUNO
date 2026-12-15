@@ -25,7 +25,6 @@ class SessionNotifier extends AsyncNotifier<User?> {
     ref.invalidate(roomFeedProvider);
     ref.invalidate(postDetailProvider);
     ref.invalidate(postCommentsProvider);
-    ref.invalidate(savedPostsProvider);
     ref.invalidate(friendIdsProvider);
     ref.invalidate(friendsProvider);
     ref.invalidate(userProfileProvider);
