@@ -5,6 +5,7 @@ import {
   getUnreadMessageCount,
   listConversations,
   listMessages,
+  sendMessage,
 } from '../services/conversations.service';
 
 export async function handleListConversations(
@@ -63,6 +64,23 @@ export async function handleListMessages(
       cursor,
     });
     sendSuccess(res, result, 'Daftar pesan termuat.');
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleSendMessage(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const result = await sendMessage({
+      conversationId: String(req.params.id),
+      viewerId: req.authUser!.id,
+      content: req.body.content,
+    });
+    sendSuccess(res, result, 'Pesan terkirim.', 201);
   } catch (err) {
     next(err);
   }

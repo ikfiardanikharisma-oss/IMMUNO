@@ -1,4 +1,4 @@
-import { FriendshipStatus } from '@prisma/client';
+import { FriendshipStatus, MessageType } from '@prisma/client';
 import { APP_CONFIG } from '../lib/config';
 import {
   BadRequestError,
@@ -287,5 +287,61 @@ export async function listMessages(input: {
       createdAt: m.createdAt,
     })),
     nextCursor,
+  };
+}
+
+export async function sendMessage(input: {
+  conversationId: string;
+  viewerId: string;
+  content: string;
+}) {
+  const { conversation, peerId } = await loadAccessibleConversation(
+    input.conversationId,
+    input.viewerId,
+  );
+
+  const [userAId, userBId] = canonicalPair(input.viewerId, peerId);
+  const friendship = await prisma.friendship.findUnique({
+    where: { pairKey: `${userAId}:${userBId}` },
+    select: { status: true },
+  });
+
+  if (!friendship || friendship.status !== FriendshipStatus.ACCEPTED) {
+    throw new ForbiddenError('Chat hanya dapat dilakukan dengan teman.');
+  }
+
+  const [created] = await prisma.$transaction([
+    prisma.message.create({
+      data: {
+        conversationId: conversation.id,
+        senderId: input.viewerId,
+        type: MessageType.TEXT,
+        content: input.content,
+      },
+      select: {
+        id: true,
+        conversationId: true,
+        senderId: true,
+        content: true,
+        readAt: true,
+        createdAt: true,
+      },
+    }),
+    prisma.conversation.update({
+      where: { id: conversation.id },
+      data: { updatedAt: new Date() },
+    }),
+  ]);
+
+  return {
+    message: {
+      id: created.id,
+      conversationId: created.conversationId,
+      senderId: created.senderId,
+      isOwnMessage: true,
+      content: created.content ?? '',
+      readAt: created.readAt,
+      createdAt: created.createdAt,
+    },
   };
 }
