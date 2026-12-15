@@ -79,7 +79,14 @@ final Provider<FriendRepository> friendRepositoryProvider =
 });
 
 final Provider<ChatRepository> chatRepositoryProvider = Provider<ChatRepository>(
-  (Ref ref) => MockChatRepository(),
+  (Ref ref) {
+    if (ref.watch(useMockApiProvider)) {
+      return MockChatRepository();
+    }
+    return ApiChatRepository(
+      apiClient: ref.read(apiClientProvider),
+    );
+  },
 );
 
 final Provider<NotificationRepository> notificationRepositoryProvider =

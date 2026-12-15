@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/models.dart';
+import 'chat_provider.dart';
 import 'community_provider.dart';
 import 'friends_provider.dart';
 import 'post_detail_provider.dart';
@@ -29,6 +30,8 @@ class SessionNotifier extends AsyncNotifier<User?> {
     ref.invalidate(friendIdsProvider);
     ref.invalidate(friendsProvider);
     ref.invalidate(userProfileProvider);
+    ref.invalidate(conversationsProvider);
+    ref.invalidate(chatMessagesProvider);
   }
 
   Future<void> login(String identifier, String password) async {
@@ -100,7 +103,15 @@ class BadgeCounts {
 
 final FutureProvider<BadgeCounts> badgeCountsProvider =
     FutureProvider<BadgeCounts>((Ref ref) async {
-      // Chat dan notifikasi belum tersambung ke backend: jangan tampilkan angka.
-      return const BadgeCounts();
+      final User? user = ref.watch(sessionProvider).value;
+      if (user == null) return const BadgeCounts();
+
+      int msgCount = 0;
+      try {
+        msgCount = await ref.read(chatRepositoryProvider).getUnreadCount();
+      } catch (_) {
+        msgCount = 0;
+      }
+      return BadgeCounts(unreadMessages: msgCount);
     });
     

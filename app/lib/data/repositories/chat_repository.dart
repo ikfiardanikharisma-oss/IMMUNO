@@ -1,8 +1,22 @@
 import '../mock/mock_data.dart';
 import '../models/models.dart';
 
+class MessagePage {
+  const MessagePage({
+    required this.items,
+    required this.hasMore,
+    this.nextCursor,
+  });
+
+  final List<Message> items;
+  final bool hasMore;
+  final String? nextCursor;
+}
+
 abstract class ChatRepository {
   Future<List<Conversation>> getConversations();
+  Future<Conversation> createOrGetConversation(String userId);
+  Future<MessagePage> getMessagesPage(String conversationId, {String? cursor});
   Future<List<Message>> getMessages(String conversationId);
   Future<Message> sendTextMessage({
     required String conversationId,
@@ -10,6 +24,7 @@ abstract class ChatRepository {
     required String content,
   });
   Future<void> markConversationRead(String conversationId);
+  Future<int> getUnreadCount();
 }
 
 class MockChatRepository implements ChatRepository {
@@ -22,6 +37,32 @@ class MockChatRepository implements ChatRepository {
     await simulateMockNetwork();
     if (MockSimulationConfig.forceEmpty) return const <Conversation>[];
     return List<Conversation>.unmodifiable(_conversations);
+  }
+
+  @override
+  Future<Conversation> createOrGetConversation(String userId) async {
+    await simulateMockNetwork();
+    for (final Conversation c in _conversations) {
+      if (c.peerId == userId) return c;
+    }
+    final Conversation created = Conversation(
+      id: 'conv_${DateTime.now().millisecondsSinceEpoch}',
+      peerId: userId,
+      peerUsername: 'pengguna',
+      lastMessage: '',
+      lastMessageAt: DateTime.now(),
+    );
+    _conversations.insert(0, created);
+    return created;
+  }
+
+  @override
+  Future<MessagePage> getMessagesPage(
+    String conversationId, {
+    String? cursor,
+  }) async {
+    final List<Message> items = await getMessages(conversationId);
+    return MessagePage(items: items, hasMore: false);
   }
 
   @override
@@ -47,6 +88,7 @@ class MockChatRepository implements ChatRepository {
       content: content.trim(),
       createdAt: DateTime.now(),
       isRead: true,
+      isOwnMessage: true,
     );
     _messages.add(created);
 
@@ -75,5 +117,13 @@ class MockChatRepository implements ChatRepository {
         _messages[i] = _messages[i].copyWith(isRead: true);
       }
     }
+  }
+
+  @override
+  Future<int> getUnreadCount() async {
+    return _conversations.fold<int>(
+      0,
+      (int sum, Conversation c) => sum + c.unreadCount,
+    );
   }
 }

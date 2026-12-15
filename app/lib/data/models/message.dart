@@ -14,6 +14,7 @@ class Message {
     this.imageLabel,
     required this.createdAt,
     this.isRead = false,
+    this.isOwnMessage = false,
   });
 
   final String id;
@@ -24,6 +25,7 @@ class Message {
   final String? imageLabel;
   final DateTime createdAt;
   final bool isRead;
+  final bool isOwnMessage;
 
   Message copyWith({
     String? id,
@@ -34,6 +36,7 @@ class Message {
     String? imageLabel,
     DateTime? createdAt,
     bool? isRead,
+    bool? isOwnMessage,
   }) {
     return Message(
       id: id ?? this.id,
@@ -44,6 +47,7 @@ class Message {
       imageLabel: imageLabel ?? this.imageLabel,
       createdAt: createdAt ?? this.createdAt,
       isRead: isRead ?? this.isRead,
+      isOwnMessage: isOwnMessage ?? this.isOwnMessage,
     );
   }
 }
