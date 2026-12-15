@@ -1,4 +1,5 @@
 import { FriendshipStatus } from '@prisma/client';
+import { APP_CONFIG } from '../lib/config';
 import {
   BadRequestError,
   ForbiddenError,
@@ -189,4 +190,102 @@ export async function getUnreadMessageCount(viewerId: string) {
     },
   });
   return { unreadCount };
+}
+
+async function loadAccessibleConversation(
+  conversationId: string,
+  viewerId: string,
+) {
+  const [ctx, conversation] = await Promise.all([
+    getViewerContext(viewerId),
+    prisma.conversation.findUnique({
+      where: { id: conversationId },
+      select: { id: true, userAId: true, userBId: true },
+    }),
+  ]);
+
+  if (!conversation) {
+    throw new NotFoundError('Percakapan tidak ditemukan.');
+  }
+
+  const isParticipant =
+    conversation.userAId === viewerId || conversation.userBId === viewerId;
+  if (!isParticipant) {
+    throw new ForbiddenError('Anda bukan peserta percakapan ini.');
+  }
+
+  const peerId =
+    conversation.userAId === viewerId
+      ? conversation.userBId
+      : conversation.userAId;
+  if (ctx.blockedUserIds.includes(peerId)) {
+    throw new ForbiddenError('Percakapan ini tidak dapat diakses karena blokir.');
+  }
+
+  return { conversation, peerId };
+}
+
+export async function listMessages(input: {
+  conversationId: string;
+  viewerId: string;
+  cursor?: string;
+}) {
+  const { conversation } = await loadAccessibleConversation(
+    input.conversationId,
+    input.viewerId,
+  );
+
+  if (input.cursor) {
+    const cursorMsg = await prisma.message.findFirst({
+      where: { id: input.cursor, conversationId: conversation.id },
+      select: { id: true },
+    });
+    if (!cursorMsg) {
+      throw new BadRequestError('Cursor paginasi tidak valid.');
+    }
+  }
+
+  // Tandai pesan lawan bicara sebagai sudah dibaca.
+  await prisma.message.updateMany({
+    where: {
+      conversationId: conversation.id,
+      senderId: { not: input.viewerId },
+      readAt: null,
+    },
+    data: { readAt: new Date() },
+  });
+
+  const limit = APP_CONFIG.LIST_PAGE_SIZE;
+  const rows = await prisma.message.findMany({
+    where: { conversationId: conversation.id },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: limit + 1,
+    ...(input.cursor ? { cursor: { id: input.cursor }, skip: 1 } : {}),
+    select: {
+      id: true,
+      conversationId: true,
+      senderId: true,
+      type: true,
+      content: true,
+      readAt: true,
+      createdAt: true,
+    },
+  });
+
+  const hasMore = rows.length > limit;
+  const pageItems = hasMore ? rows.slice(0, limit) : rows;
+  const nextCursor = hasMore ? pageItems[pageItems.length - 1].id : null;
+
+  return {
+    messages: pageItems.map((m) => ({
+      id: m.id,
+      conversationId: m.conversationId,
+      senderId: m.senderId,
+      isOwnMessage: m.senderId === input.viewerId,
+      content: m.content ?? '',
+      readAt: m.readAt,
+      createdAt: m.createdAt,
+    })),
+    nextCursor,
+  };
 }
