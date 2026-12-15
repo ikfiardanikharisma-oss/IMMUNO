@@ -41,6 +41,7 @@ class FeedPostItem extends ConsumerWidget {
       isOwnPost: post.isOwnPost,
       isPinned: post.isPinned,
       mediaLabel: primaryMedia?.label,
+      mediaUrl: primaryMedia?.url,
       isVideo: primaryMedia?.type == PostMediaType.video,
       videoDuration: primaryMedia?.formattedDuration,
       hugCount: post.hugCount,

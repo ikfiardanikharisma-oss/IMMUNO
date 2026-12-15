@@ -13,6 +13,7 @@ class MediaPreview extends StatelessWidget {
     this.label = 'Foto',
     this.isVideo = false,
     this.durationLabel,
+    this.imageUrl,
     this.height = 170,
     this.onTap,
   });
@@ -20,11 +21,29 @@ class MediaPreview extends StatelessWidget {
   final String label;
   final bool isVideo;
   final String? durationLabel;
+  final String? imageUrl;
   final double height;
   final VoidCallback? onTap;
 
+  Widget _labelRow() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        const Icon(LucideIcons.image, size: 18, color: AppColors.primary),
+        const SizedBox(width: AppSpacing.sm),
+        Text(
+          label,
+          style: AppTextStyles.label.copyWith(color: AppColors.primary),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bool hasImage =
+        !isVideo && imageUrl != null && imageUrl!.isNotEmpty;
+
     return Material(
       color: Colors.transparent,
       borderRadius: AppRadius.controlAll,
@@ -41,24 +60,20 @@ class MediaPreview extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: <Widget>[
-              if (!isVideo)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    const Icon(
-                      LucideIcons.image,
-                      size: 18,
-                      color: AppColors.primary,
+              if (hasImage)
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: AppRadius.controlAll,
+                    child: Image.network(
+                      imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (BuildContext c, Object e, StackTrace? s) =>
+                          Center(child: _labelRow()),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      label,
-                      style: AppTextStyles.label.copyWith(
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                )
+              else if (!isVideo)
+                _labelRow(),
               if (isVideo)
                 Container(
                   width: 46,

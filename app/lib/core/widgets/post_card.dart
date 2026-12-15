@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
@@ -25,6 +24,7 @@ class PostCard extends StatelessWidget {
     this.isPinned = false,
     this.showRoomName = true,
     this.mediaLabel,
+    this.mediaUrl,
     this.isVideo = false,
     this.videoDuration,
     required this.hugCount,
@@ -53,6 +53,7 @@ class PostCard extends StatelessWidget {
   final bool isPinned;
   final bool showRoomName;
   final String? mediaLabel;
+  final String? mediaUrl;
   final bool isVideo;
   final String? videoDuration;
   final int hugCount;
@@ -160,6 +161,7 @@ class PostCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.gapCard),
                 MediaPreview(
                   label: mediaLabel!,
+                  imageUrl: mediaUrl,
                   isVideo: isVideo,
                   durationLabel: videoDuration,
                   onTap: onTap,
@@ -186,14 +188,12 @@ class PostCard extends StatelessWidget {
                     ReactionButton(
                       label: 'Komentar',
                       count: commentCount,
-                      icon: LucideIcons.messageSquare,
                       onTap: onCommentTap ?? onTap,
                     ),
                   ] else
                     ReactionButton(
                       label: 'Saran',
                       count: commentCount,
-                      icon: LucideIcons.messageSquare,
                       onTap: onCommentTap ?? onTap,
                     ),
                 ],
