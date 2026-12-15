@@ -2,7 +2,9 @@ import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import {
   FriendshipStatus,
+  MediaType,
   MessageType,
+  PostKind,
   ReactionType,
   RoomRole,
 } from '@prisma/client';
@@ -107,6 +109,74 @@ async function seedConversationsIfEmpty(): Promise<void> {
   }
 }
 
+async function ensureImagePosts(): Promise<void> {
+  const specs = [
+    {
+      author: 'mentari_pagi',
+      roomSlug: 'lupus',
+      kind: PostKind.DIDENGAR,
+      content: 'Hari ini akhirnya bisa jalan pagi sebentar. Langitnya cerah, rasanya lega sekali.',
+      image: 'https://picsum.photos/seed/pagi/800/500',
+      hoursAgo: 3,
+    },
+    {
+      author: 'ombak_kecil',
+      roomSlug: 'hashimoto',
+      kind: PostKind.SARAN,
+      content: 'Sarapan favoritku sekarang: oatmeal buah dan teh hangat. Lumayan bikin energi stabil.',
+      image: 'https://picsum.photos/seed/sarapan/800/500',
+      hoursAgo: 6,
+    },
+    {
+      author: 'fajar_baru',
+      roomSlug: 'curhat',
+      kind: PostKind.DIDENGAR,
+      content: 'Sore ini aku menulis jurnal di taman. Pelan-pelan, tapi aku bangga bisa bertahan.',
+      image: 'https://picsum.photos/seed/jurnal/800/500',
+      hoursAgo: 9,
+    },
+    {
+      author: 'lintang',
+      roomSlug: 'lupus',
+      kind: PostKind.SARAN,
+      content: 'Tips dariku: siapkan payung dan tabir surya sebelum keluar rumah, kulit jadi lebih aman.',
+      image: 'https://picsum.photos/seed/tips/800/500',
+      hoursAgo: 12,
+    },
+  ];
+
+  for (const spec of specs) {
+    const profile = await prisma.profile.findUnique({
+      where: { username: spec.author },
+      select: { userId: true },
+    });
+    const room = await prisma.room.findFirst({
+      where: { slug: spec.roomSlug },
+      select: { id: true },
+    });
+    if (!profile || !room) continue;
+
+    const exists = await prisma.post.findFirst({
+      where: { authorId: profile.userId, content: spec.content },
+      select: { id: true },
+    });
+    if (exists) continue;
+
+    await prisma.post.create({
+      data: {
+        authorId: profile.userId,
+        roomId: room.id,
+        kind: spec.kind,
+        content: spec.content,
+        createdAt: new Date(Date.now() - spec.hoursAgo * 60 * 60 * 1000),
+        media: {
+          create: [{ type: MediaType.IMAGE, url: spec.image, order: 0 }],
+        },
+      },
+    });
+  }
+}
+
 async function main(): Promise<void> {
   const existingDemo = await prisma.profile.findUnique({
     where: { username: 'kupu_ungu' },
@@ -115,6 +185,7 @@ async function main(): Promise<void> {
 
   if (existingDemo) {
     await seedConversationsIfEmpty();
+    await ensureImagePosts();
     console.info('Data seed sudah ada, memastikan percakapan demo tersedia.');
     return;
   }
@@ -223,12 +294,12 @@ async function main(): Promise<void> {
           : undefined,
         comments: postSpec.comments.length
           ? {
-              create: postSpec.comments.map((comment) => ({
-                authorId: userIdByUsername.get(comment.author)!,
-                kind: comment.kind,
-                content: comment.content,
-              })),
-            }
+            create: postSpec.comments.map((comment) => ({
+              authorId: userIdByUsername.get(comment.author)!,
+              kind: comment.kind,
+              content: comment.content,
+            })),
+          }
           : undefined,
       },
     });
@@ -311,32 +382,32 @@ async function main(): Promise<void> {
     addressee: string;
     status: FriendshipStatus;
   }[] = [
-    {
-      requester: 'kupu_ungu',
-      addressee: 'rembulan',
-      status: FriendshipStatus.ACCEPTED,
-    },
-    {
-      requester: 'kupu_ungu',
-      addressee: 'senja_tenang',
-      status: FriendshipStatus.ACCEPTED,
-    },
-    {
-      requester: 'ombak_kecil',
-      addressee: 'kupu_ungu',
-      status: FriendshipStatus.PENDING,
-    },
-    {
-      requester: 'fajar_baru',
-      addressee: 'kupu_ungu',
-      status: FriendshipStatus.PENDING,
-    },
-    {
-      requester: 'kupu_ungu',
-      addressee: 'lintang',
-      status: FriendshipStatus.PENDING,
-    },
-  ];
+      {
+        requester: 'kupu_ungu',
+        addressee: 'rembulan',
+        status: FriendshipStatus.ACCEPTED,
+      },
+      {
+        requester: 'kupu_ungu',
+        addressee: 'senja_tenang',
+        status: FriendshipStatus.ACCEPTED,
+      },
+      {
+        requester: 'ombak_kecil',
+        addressee: 'kupu_ungu',
+        status: FriendshipStatus.PENDING,
+      },
+      {
+        requester: 'fajar_baru',
+        addressee: 'kupu_ungu',
+        status: FriendshipStatus.PENDING,
+      },
+      {
+        requester: 'kupu_ungu',
+        addressee: 'lintang',
+        status: FriendshipStatus.PENDING,
+      },
+    ];
 
   await prisma.friendship.createMany({
     data: friendships.map((f) => {
