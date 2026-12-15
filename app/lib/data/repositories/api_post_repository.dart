@@ -411,6 +411,7 @@ class ApiPostRepository implements PostRepository {
               label: (m['type'] ?? '').toString().toUpperCase() == 'VIDEO'
                   ? 'Video'
                   : 'Foto',
+              url: m['url'] as String?,
               durationSec: (m['durationSec'] as num?)?.toInt(),
             ),
           )

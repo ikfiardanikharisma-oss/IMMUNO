@@ -13,12 +13,14 @@ class PostMedia {
     required this.id,
     required this.type,
     required this.label,
+    this.url,
     this.durationSec,
   });
 
   final String id;
   final PostMediaType type;
   final String label;
+  final String? url;
   final int? durationSec;
 
   String? get formattedDuration {
