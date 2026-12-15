@@ -136,6 +136,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     .toList(growable: false),
                               ),
                             ],
+                            const SizedBox(height: AppSpacing.gapSection),
+                            SecondaryButton(
+                              label: 'Edit Profil',
+                              onPressed: () => context.push('/profil/edit'),
+                            ),
                           ],
                         ),
                       ),

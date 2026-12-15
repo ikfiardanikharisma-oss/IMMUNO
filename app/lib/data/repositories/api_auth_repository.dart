@@ -97,8 +97,21 @@ class ApiAuthRepository implements AuthRepository {
 
   @override
   Future<User> updateProfile(User updated) async {
-    // Endpoint edit profil lengkap akan dihubungkan pada tahap profil.
-    return updated;
+    final Map<String, dynamic> body = await _apiClient.patch(
+      '/users/me',
+      data: <String, dynamic>{
+        'city': updated.city.trim(),
+        'conditions': updated.conditions
+            .map(_toApiCondition)
+            .toList(growable: false),
+      },
+    );
+    final Map<String, dynamic> data = _asMap(body['data']);
+    return _mapUser(_asMap(data['user'])).copyWith(
+      joinedRoomIds: updated.joinedRoomIds,
+      postCount: updated.postCount,
+      friendCount: updated.friendCount,
+    );
   }
 
   @override

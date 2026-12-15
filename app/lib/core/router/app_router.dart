@@ -20,6 +20,7 @@ import '../../features/home/screens/compose_post_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/home/screens/post_detail_screen.dart';
 import '../../features/home/screens/saved_posts_screen.dart';
+import '../../features/profile/screens/edit_profile_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/search/screens/search_screen.dart';
 import '../../providers/session_provider.dart';
@@ -233,10 +234,7 @@ GoRouter buildAppRouter({
       path: '/profil/edit',
       parentNavigatorKey: rootKey,
       builder: (BuildContext context, GoRouterState state) =>
-          const PlaceholderScreen(
-            title: 'Edit Profil',
-            description: 'Ubah profil akan dibangun pada Checkpoint 5.',
-          ),
+          const EditProfileScreen(),
     ),
     GoRoute(
       path: '/tersimpan',
