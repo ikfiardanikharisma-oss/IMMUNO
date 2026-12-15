@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import {
   handleCreateConversation,
+  handleGetUnreadCount,
   handleListConversations,
 } from '../controllers/conversations.controller';
 import { requireAuth } from '../middlewares/auth.middleware';
@@ -14,6 +15,8 @@ const createConversationBodySchema = z.object({
 export const conversationsRouter = Router();
 
 conversationsRouter.get('/', requireAuth, handleListConversations);
+
+conversationsRouter.get('/unread-count', requireAuth, handleGetUnreadCount);
 
 conversationsRouter.post(
   '/',

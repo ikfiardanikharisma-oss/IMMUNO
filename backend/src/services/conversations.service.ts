@@ -163,3 +163,30 @@ export async function createOrGetConversation(
     },
   };
 }
+
+export async function getUnreadMessageCount(viewerId: string) {
+  const ctx = await getViewerContext(viewerId);
+  const unreadCount = await prisma.message.count({
+    where: {
+      senderId: { not: viewerId },
+      readAt: null,
+      conversation: {
+        OR: [
+          {
+            userAId: viewerId,
+            ...(ctx.blockedUserIds.length > 0
+              ? { userBId: { notIn: ctx.blockedUserIds } }
+              : {}),
+          },
+          {
+            userBId: viewerId,
+            ...(ctx.blockedUserIds.length > 0
+              ? { userAId: { notIn: ctx.blockedUserIds } }
+              : {}),
+          },
+        ],
+      },
+    },
+  });
+  return { unreadCount };
+}
